@@ -1,0 +1,24 @@
+<view class="page">
+  <view class="head">
+    <text class="title-large">搭子组</text>
+    <view class="head-links"><text class="link" bindtap="newGroup">新建</text></view>
+  </view>
+  <view wx:if="{{loaded && groups.length === 0}}" class="empty">
+    还没有组。新建一个，再把邀请发给朋友；或者点开朋友发来的邀请加入。
+  </view>
+  <view wx:if="{{groups.length > 0}}" class="group">
+    <view
+      wx:for="{{groups}}"
+      wx:key="id"
+      class="row"
+      hover-class="row-hover"
+      data-id="{{item.id}}"
+      bindtap="openGroup"
+    >
+      <view class="swatch" style="background-color: {{item.color}}"></view>
+      <view class="row-main"><view class="row-title">{{item.name}}</view></view>
+      <text class="row-value">{{item.count}} 人</text>
+      <text class="chevron">›</text>
+    </view>
+  </view>
+</view>

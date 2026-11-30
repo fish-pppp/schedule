@@ -1,0 +1,18 @@
+.wrap {
+  white-space: normal;
+}
+
+.summary {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.choice {
+  margin-top: 12px;
+}
+
+.manage {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+}

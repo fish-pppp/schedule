@@ -1,0 +1,122 @@
+<template name="agenda-day">
+  <view class="section">
+    <view class="section-head">
+      <view class="row-main">
+        <view class="title">{{day.title}}</view>
+        <view wx:if="{{day.subtitle}}" class="small muted">{{day.subtitle}}</view>
+        <view wx:if="{{day.holidayPhrase}}" class="holiday-note {{day.holidayOff ? 'off' : ''}}">{{day.holidayPhrase}}</view>
+      </view>
+      <text class="link" data-ymd="{{day.ymd}}" bindtap="planDay">约</text>
+    </view>
+    <view wx:if="{{day.mine.length > 0}}" class="group">
+      <view
+        wx:for="{{day.mine}}"
+        wx:key="key"
+        class="row"
+        hover-class="row-hover"
+        data-href="{{item.href}}"
+        bindtap="openItem"
+      >
+        <view class="swatch" style="background-color: {{item.color}}"></view>
+        <view class="row-main">
+          <view class="row-title">{{item.title}}</view>
+          <view class="row-sub">{{item.when}}{{item.meta ? ' · ' + item.meta : ''}}{{item.place ? ' · ' + item.place : ''}}</view>
+        </view>
+        <text class="chevron">›</text>
+      </view>
+    </view>
+    <view wx:if="{{day.others.length > 0}}" class="{{day.mine.length > 0 ? 'others-gap' : ''}}">
+      <view class="small muted others-label">别人</view>
+      <view class="group">
+        <view
+          wx:for="{{day.others}}"
+          wx:key="key"
+          class="row"
+          hover-class="{{item.href ? 'row-hover' : 'none'}}"
+          data-href="{{item.href}}"
+          bindtap="openItem"
+        >
+          <view class="row-main">
+            <view class="row-title">{{item.name}}</view>
+            <view class="row-sub">{{item.when}}{{item.label ? ' · ' + item.label : ''}}{{item.place ? ' · ' + item.place : ''}}</view>
+          </view>
+          <text wx:if="{{item.href}}" class="chevron">›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</template>
+
+<view class="page">
+  <view class="head">
+    <text class="title-large">日程</text>
+    <view class="head-links">
+      <text class="link" bindtap="goBlocks">占用</text>
+      <text class="link" bindtap="planDay">约一下</text>
+      <text class="link" bindtap="goAccount">我的</text>
+    </view>
+  </view>
+
+  <view class="toolbar">
+    <view class="segmented toggle">
+      <view class="segment {{calendar ? '' : 'on'}}" bindtap="showList">列表</view>
+      <view class="segment {{calendar ? 'on' : ''}}" bindtap="showCalendar">日历</view>
+    </view>
+    <view wx:if="{{calendar}}" class="month-nav">
+      <text class="nav-arrow" bindtap="prevMonth">‹</text>
+      <text class="month-title">{{monthTitle}}</text>
+      <text class="nav-arrow" bindtap="nextMonth">›</text>
+    </view>
+  </view>
+
+  <block wx:if="{{calendar}}">
+    <view wx:if="{{!isThisMonth}}" class="back-month"><text class="link-sm" bindtap="thisMonth">回到本月</text></view>
+    <view class="calendar">
+      <view class="weekdays"><text wx:for="{{weekdays}}" wx:key="*this">{{item}}</text></view>
+      <view class="week" wx:for="{{weeks}}" wx:for-item="week" wx:key="key">
+        <view
+          wx:for="{{week.cells}}"
+          wx:for-item="cell"
+          wx:key="ymd"
+          class="cell {{cell.inMonth ? '' : 'out'}} {{cell.selected ? 'selected' : ''}}"
+          data-ymd="{{cell.ymd}}"
+          bindtap="pickDay"
+        >
+          <view class="cell-num-wrap">
+            <text class="cell-num {{cell.isToday ? 'today' : (!cell.inMonth ? 'faded' : (cell.rest ? 'rest' : ''))}}">{{cell.num}}</text>
+            <text wx:if="{{cell.holidayText}}" class="cell-holiday {{cell.holidayOff && cell.inMonth ? 'off' : ''}} {{cell.inMonth ? '' : 'muted'}}">{{cell.holidayText}}</text>
+          </view>
+          <block wx:for="{{cell.lines}}" wx:for-item="line" wx:key="key">
+            <view wx:if="{{line.muted}}" class="cell-text muted">{{line.text}}</view>
+            <view wx:else class="cell-chip" style="background-color: {{line.color}}">{{line.text}}</view>
+          </block>
+          <view wx:if="{{cell.more > 0}}" class="cell-text muted">+{{cell.more}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{selectedDay}}" class="selected-day">
+      <template is="agenda-day" data="{{day: selectedDay}}" />
+    </view>
+    <view wx:elif="{{emptyHeading}}" class="selected-day section">
+      <view class="section-head">
+        <view>
+          <view class="title">{{emptyHeading.title}}</view>
+          <view wx:if="{{emptyHeading.subtitle}}" class="small muted">{{emptyHeading.subtitle}}</view>
+          <view wx:if="{{emptyHeading.holidayPhrase}}" class="holiday-note {{emptyHeading.holidayOff ? 'off' : ''}}">{{emptyHeading.holidayPhrase}}</view>
+        </view>
+      </view>
+      <view class="empty">这天没有安排。<text class="link-sm" data-ymd="{{selected}}" bindtap="planDay">约一下</text></view>
+    </view>
+    <view wx:else class="hint">点一天，查看当天的安排。</view>
+  </block>
+
+  <block wx:else>
+    <view wx:if="{{loaded && days.length === 0}}" class="empty">
+      还没有安排。<text class="link-sm" bindtap="planDay">约一下</text>
+    </view>
+    <block wx:for="{{days}}" wx:for-item="day" wx:key="ymd">
+      <template is="agenda-day" data="{{day: day}}" />
+    </block>
+  </block>
+</view>

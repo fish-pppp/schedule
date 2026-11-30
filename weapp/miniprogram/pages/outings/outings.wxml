@@ -1,0 +1,25 @@
+<view class="page">
+  <view wx:if="{{missing}}" class="empty">{{missing}}</view>
+  <view wx:if="{{loaded && !missing && outings.length === 0}}" class="empty">还没有行程。</view>
+  <view wx:if="{{outings.length > 0}}" class="group">
+    <view wx:for="{{outings}}" wx:for-item="plan" wx:key="id" class="block">
+      <view class="block-title">{{plan.title}}</view>
+      <view class="row-sub wrap">{{plan.line}}</view>
+      <view wx:if="{{plan.summary}}" class="summary">{{plan.summary}}</view>
+      <view class="segmented choice">
+        <view
+          wx:for="{{choices}}"
+          wx:key="value"
+          class="segment {{plan.myStatus === item.value ? 'on' : ''}}"
+          data-id="{{plan.id}}"
+          data-status="{{item.value}}"
+          bindtap="rsvp"
+        >{{item.label}}</view>
+      </view>
+      <view wx:if="{{plan.canEdit}}" class="manage">
+        <text class="link-sm" data-id="{{plan.id}}" bindtap="edit">修改</text>
+        <text class="link-sm danger" data-id="{{plan.id}}" bindtap="remove">删除</text>
+      </view>
+    </view>
+  </view>
+</view>

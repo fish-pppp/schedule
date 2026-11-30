@@ -1,0 +1,24 @@
+<view class="page">
+  <view class="head"><text class="title-large">欢迎</text></view>
+  <view class="hint intro">
+    搭子日程让朋友加入同一个搭子组，各自记下被占用的时间，再在组里约行程。先起一个昵称，组里的人会看到它。
+  </view>
+  <view class="field">
+    <text class="label">昵称</text>
+    <input
+      class="input"
+      type="nickname"
+      value="{{name}}"
+      maxlength="20"
+      placeholder="点这里填写或使用微信昵称"
+      bindinput="onInput"
+      bindblur="onInput"
+    />
+  </view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <button class="btn" disabled="{{saving}}" bindtap="save">{{saving ? '保存中…' : '开始使用'}}</button>
+  <view class="legacy">
+    <text class="hint">以前在网站上用过？</text>
+    <text class="link" bindtap="openLink">绑定网站账号</text>
+  </view>
+</view>

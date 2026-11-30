@@ -1,0 +1,17 @@
+.join-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.swatch.big {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.intro {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0 0 24px;
+}

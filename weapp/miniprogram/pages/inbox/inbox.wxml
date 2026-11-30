@@ -1,0 +1,31 @@
+<view class="page">
+  <view class="head"><text class="title-large">收件箱</text></view>
+  <view wx:if="{{loaded && sections.length === 0}}" class="empty">没有待处理的行程。</view>
+
+  <view wx:for="{{sections}}" wx:for-item="section" wx:for-index="si" wx:key="key" class="inbox-section">
+    <view class="section-label first">{{section.title}}</view>
+    <view class="group">
+      <view wx:for="{{section.items}}" wx:for-item="plan" wx:for-index="pi" wx:key="id" class="block">
+        <view class="small muted">{{plan.from}}</view>
+        <view class="block-title">{{plan.title}}</view>
+        <view class="small muted">{{plan.line}}</view>
+
+        <view wx:if="{{plan.canAnswer}}" class="btn-row">
+          <button class="btn" data-id="{{plan.id}}" bindtap="accept">同意</button>
+          <button class="btn-secondary" data-id="{{plan.id}}" bindtap="decline">不去</button>
+        </view>
+
+        <view class="more-toggle link-sm" data-section="{{si}}" data-index="{{pi}}" bindtap="toggle">
+          {{plan.open ? '收起' : '更多'}}
+        </view>
+        <view wx:if="{{plan.open}}" class="more">
+          <view class="small muted">{{plan.status}}</view>
+          <view class="more-actions">
+            <text class="link-sm" data-id="{{plan.id}}" bindtap="revise">改时间</text>
+            <text wx:if="{{plan.canWithdraw}}" class="link-sm danger" data-id="{{plan.id}}" bindtap="withdraw">撤回</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,26 @@
+<view class="page">
+  <block wx:if="{{loaded && !group}}">
+    <view class="head"><text class="title">这个邀请失效了</text></view>
+    <view class="hint">请让朋友重新发一个邀请。</view>
+    <view class="spacer"></view>
+    <button class="btn-secondary" bindtap="goHome">回到首页</button>
+  </block>
+
+  <block wx:if="{{group}}">
+    <view class="head">
+      <view class="join-title">
+        <view class="swatch big" style="background-color: {{group.color}}"></view>
+        <text class="title-large">加入{{group.name}}</text>
+      </view>
+    </view>
+    <view class="hint intro">
+      加入后可以看到这个组的行程。你的占用也会让同组的人看到；别的组里约好的事，在这里只会显示成忙碌。
+    </view>
+    <view wx:if="{{needName}}" class="field">
+      <text class="label">你的昵称</text>
+      <input class="input" type="nickname" value="{{name}}" maxlength="20" placeholder="组里的人会看到它" bindinput="onInput" bindblur="onInput" />
+    </view>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <button class="btn" disabled="{{joining}}" bindtap="join">{{joining ? '加入中…' : '加入'}}</button>
+  </block>
+</view>

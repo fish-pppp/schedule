@@ -1,0 +1,77 @@
+<view class="page">
+  <block wx:if="{{missing}}">
+    <view class="head"><text class="title">{{missing}}</text></view>
+  </block>
+
+  <block wx:if="{{group}}">
+    <view class="group-head">
+      <view class="group-name" bindtap="rename">
+        <view class="swatch" style="background-color: {{group.color}}"></view>
+        <text class="title name-text">{{group.name}}</text>
+        <text class="muted edit">修改</text>
+      </view>
+    </view>
+    <view class="actions">
+      <button class="plain action" open-type="share">邀请朋友</button>
+      <text class="link-sm action" bindtap="addBlock">添加占用</text>
+      <text class="link-sm action danger" bindtap="leave">退出</text>
+    </view>
+
+    <view class="month-head">
+      <text class="title">{{monthTitle}}</text>
+      <view class="month-nav">
+        <text class="nav-arrow" bindtap="prevMonth">‹</text>
+        <text class="link-sm" bindtap="thisMonth">今天</text>
+        <text class="nav-arrow" bindtap="nextMonth">›</text>
+      </view>
+    </view>
+
+    <scroll-view scroll-x class="legend" enable-flex>
+      <view wx:for="{{members}}" wx:key="userId" class="legend-item">
+        <view class="dot" style="background-color: {{item.color}}"></view>
+        <text>{{item.name}}</text>
+        <text wx:if="{{item.isMe}}" class="muted">我</text>
+      </view>
+    </scroll-view>
+
+    <view class="calendar">
+      <view class="weekdays"><text wx:for="{{weekdays}}" wx:key="*this">{{item}}</text></view>
+      <view class="week" wx:for="{{weeks}}" wx:for-item="week" wx:key="key">
+        <view
+          wx:for="{{week.cells}}"
+          wx:for-item="cell"
+          wx:key="ymd"
+          class="cell {{cell.inMonth ? '' : 'out'}}"
+          hover-class="cell-hover"
+          data-ymd="{{cell.ymd}}"
+          bindtap="openDay"
+        >
+          <view class="cell-num-wrap">
+            <text class="cell-num {{cell.isToday ? 'today' : (!cell.inMonth ? 'faded' : (cell.rest ? 'rest' : ''))}}">{{cell.num}}</text>
+            <text wx:if="{{cell.holidayText}}" class="cell-holiday {{cell.holidayOff && cell.inMonth ? 'off' : ''}} {{cell.inMonth ? '' : 'muted'}}">{{cell.holidayText}}</text>
+          </view>
+          <view wx:for="{{cell.marks}}" wx:for-item="mark" wx:key="userId" class="mark">
+            <view
+              class="mark-dot"
+              style="{{mark.uncertain ? 'box-shadow: inset 0 0 0 1.5px ' + mark.color : 'background-color: ' + mark.color}}"
+            ></view>
+            <text class="mark-label {{cell.inMonth ? '' : 'faded'}}">{{mark.label}}</text>
+          </view>
+          <view wx:if="{{cell.more > 0}}" class="cell-text muted">+{{cell.more}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="hint">点一天，看每个人这天什么时候有安排。</view>
+
+    <view class="group outings-row">
+      <view class="row" hover-class="row-hover" bindtap="openOutings">
+        <view class="row-main"><view class="row-title">后续行程</view></view>
+        <text wx:if="{{outingCount > 0}}" class="row-value">{{outingCount}}</text>
+        <text class="chevron">›</text>
+      </view>
+    </view>
+
+    <view class="spacer"></view>
+    <button class="btn" bindtap="newOuting">约一个行程</button>
+  </block>
+</view>

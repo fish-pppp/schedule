@@ -1,0 +1,64 @@
+<view class="page">
+  <view class="day-head">
+    <view>
+      <view class="small muted">这一天</view>
+      <view class="title-large day-title">{{title}}</view>
+      <view wx:if="{{holidayPhrase}}" class="holiday-note {{holidayOff ? 'off' : ''}}">{{holidayPhrase}}</view>
+    </view>
+  </view>
+
+  <scroll-view scroll-x class="legend" enable-flex>
+    <view wx:for="{{members}}" wx:key="userId" class="legend-item">
+      <view class="dot" style="background-color: {{item.color}}"></view>
+      <text>{{item.name}}</text>
+      <text wx:if="{{item.isMe}}" class="muted">我</text>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{free.length > 0 && blocks.length > 0}}" class="free">
+    <text class="muted">空闲</text>
+    <view wx:for="{{free}}" wx:key="userId" class="legend-item">
+      <view class="dot" style="background-color: {{item.color}}"></view>
+      <text>{{item.name}}</text>
+    </view>
+  </view>
+
+  <view class="sheet">
+    <view class="hours" style="height: {{track}}px">
+      <text
+        wx:for="{{hours}}"
+        wx:key="hour"
+        class="hour {{item.hour === 0 ? 'first' : (item.hour === 24 ? 'last' : '')}}"
+        style="top: {{item.top}}px"
+      >{{item.label}}</text>
+    </view>
+    <view class="track" style="height: {{track}}px">
+      <view wx:for="{{hours}}" wx:key="hour" wx:if="{{item.hour > 0 && item.hour < 24}}" class="hour-line" style="top: {{item.top}}px"></view>
+      <view wx:if="{{loaded && blocks.length === 0}}" class="all-free muted">这一天都空闲</view>
+      <view
+        wx:for="{{blocks}}"
+        wx:for-item="block"
+        wx:key="key"
+        class="slot"
+        style="top: {{block.top}}px; height: {{block.height}}px"
+      >
+        <view
+          wx:for="{{block.people}}"
+          wx:for-item="person"
+          wx:key="userId"
+          class="share {{person.uncertain ? 'maybe' : ''}}"
+          style="background-color: {{person.color}}"
+        >
+          <text wx:if="{{block.medium}}" class="share-line strong">{{person.name}}</text>
+          <text wx:if="{{block.tall}}" class="share-line">{{person.label}}</text>
+          <text wx:if="{{block.tall}}" class="share-line">{{person.timeLabel}}</text>
+          <text wx:if="{{block.tall && person.notes}}" class="share-line">{{person.notes}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <button class="btn" bindtap="plan">约这一天</button>
+  </view>
+</view>

@@ -1,0 +1,12 @@
+{
+  "name": "dazi-schedule-weapp",
+  "private": true,
+  "scripts": {
+    "sync": "node scripts/sync-shared.js",
+    "test": "node scripts/sync-shared.js && tsx --test shared/test/agenda.test.ts shared/test/day-columns.test.ts shared/test/holidays.test.ts shared/test/invite.test.ts shared/test/leave-group.test.ts shared/test/time.test.ts shared/test/visibility.test.ts && node --test test/api.test.js test/pages.test.js test/migrate.test.js && node scripts/check-miniprogram.js"
+  },
+  "devDependencies": {
+    "pg": "^8.23.1",
+    "tsx": "4.19.2"
+  }
+}

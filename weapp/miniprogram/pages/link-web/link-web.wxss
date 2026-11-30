@@ -1,0 +1,11 @@
+.intro {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0 0 24px;
+}
+
+.note {
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.6;
+}

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "修改行程",
+  "usingComponents": {
+    "range-picker": "/components/range-picker/range-picker"
+  }
+}

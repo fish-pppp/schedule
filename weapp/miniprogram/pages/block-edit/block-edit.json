@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "添加占用",
+  "usingComponents": {
+    "range-picker": "/components/range-picker/range-picker"
+  }
+}

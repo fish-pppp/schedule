@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "约一个行程",
+  "usingComponents": {
+    "range-picker": "/components/range-picker/range-picker"
+  }
+}

@@ -1,0 +1,17 @@
+<view class="page">
+  <view class="head">
+    <text class="title-large">占用</text>
+    <view class="head-links"><text class="link" bindtap="add">添加</text></view>
+  </view>
+  <view class="hint top">记下被占用的时间，同组的人约你时就知道你没空。</view>
+  <view wx:if="{{loaded && blocks.length === 0}}" class="empty">还没有占用。</view>
+  <view wx:if="{{blocks.length > 0}}" class="group">
+    <view wx:for="{{blocks}}" wx:key="id" class="row" hover-class="row-hover" data-id="{{item.id}}" bindtap="open">
+      <view class="row-main">
+        <view class="row-title">{{item.title}}</view>
+        <view class="row-sub">{{item.line}}</view>
+      </view>
+      <text class="chevron">›</text>
+    </view>
+  </view>
+</view>

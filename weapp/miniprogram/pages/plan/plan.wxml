@@ -1,0 +1,28 @@
+<view class="page">
+  <view class="head"><text class="title-large">约一下</text></view>
+  <view class="hint">约一整组，或只约一个已经同组的人。时间按北京时间。</view>
+
+  <view class="section-label">搭子组</view>
+  <view wx:if="{{loaded && groups.length === 0}}" class="empty">
+    还没有组。<text class="link-sm" bindtap="newGroup">新建一个</text>
+  </view>
+  <view wx:if="{{groups.length > 0}}" class="group">
+    <view wx:for="{{groups}}" wx:key="id" class="row" hover-class="row-hover" data-id="{{item.id}}" bindtap="pickGroup">
+      <view class="swatch" style="background-color: {{item.color}}"></view>
+      <view class="row-main"><view class="row-title">{{item.name}}</view></view>
+      <text class="chevron">›</text>
+    </view>
+  </view>
+
+  <view class="section-label">好友</view>
+  <view wx:if="{{loaded && friends.length === 0}}" class="empty">同组之后，人会出现在这里。</view>
+  <view wx:if="{{friends.length > 0}}" class="group">
+    <view wx:for="{{friends}}" wx:key="userId" class="row" hover-class="row-hover" data-id="{{item.userId}}" bindtap="pickFriend">
+      <view class="row-main">
+        <view class="row-title">{{item.name}}</view>
+        <view class="row-sub">{{item.groupNames}}</view>
+      </view>
+      <text class="chevron">›</text>
+    </view>
+  </view>
+</view>

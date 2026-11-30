@@ -1,0 +1,5 @@
+.delete {
+  margin-top: 28px;
+  text-align: center;
+  font-size: 17px;
+}

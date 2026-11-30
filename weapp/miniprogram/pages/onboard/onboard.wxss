@@ -1,0 +1,15 @@
+.intro {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0 0 24px;
+}
+
+.legacy {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 15px;
+}
+
+.legacy .link {
+  margin-left: 6px;
+}

@@ -1,0 +1,146 @@
+.page {
+  padding-bottom: 96px;
+}
+
+.day-head {
+  padding: 0 4px;
+  margin-bottom: 12px;
+}
+
+.day-title {
+  font-size: 28px;
+}
+
+.legend {
+  white-space: nowrap;
+  margin-bottom: 8px;
+  padding: 0 4px;
+  font-size: 13px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 14px;
+}
+
+.free {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 0 4px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.sheet {
+  display: flex;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.hours {
+  position: relative;
+  width: 48px;
+  flex-shrink: 0;
+}
+
+.hour {
+  position: absolute;
+  right: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-50%);
+}
+
+.hour.first {
+  transform: none;
+}
+
+.hour.last {
+  transform: translateY(-100%);
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f2f2f7;
+}
+
+.hour-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.all-free {
+  position: absolute;
+  top: 45%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 14px;
+}
+
+.slot {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  display: flex;
+  gap: 4px;
+}
+
+.share {
+  flex: 1;
+  width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.share.maybe {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    rgba(255, 255, 255, 0.38) 4px,
+    rgba(255, 255, 255, 0.38) 7px
+  );
+}
+
+.share-line {
+  padding: 0 7px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.92;
+}
+
+.share-line.strong {
+  padding-top: 4px;
+  font-weight: 500;
+  opacity: 1;
+}
+
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(242, 242, 247, 0.94);
+  border-top: 1px solid var(--line);
+}

@@ -1,0 +1,37 @@
+<view class="page" wx:if="{{loaded && pickerInit}}">
+  <view class="hint top-hint">
+    记在{{groupName}}。{{friendName ? '别的组只能看到忙碌。' : ''}}只约自己会直接出现在日历上；约了别人，要等他们在收件箱里同意。
+  </view>
+
+  <view class="field">
+    <text class="label">行程</text>
+    <input class="input" value="{{title}}" maxlength="80" placeholder="周六打球" bindinput="onTitle" />
+  </view>
+  <view class="field">
+    <text class="label">地点</text>
+    <input class="input" value="{{place}}" maxlength="120" placeholder="可选" bindinput="onPlace" />
+  </view>
+
+  <view class="field">
+    <text class="label">时间</text>
+    <range-picker value="{{pickerInit}}" bind:change="onRange" />
+    <view wx:if="{{invalid}}" class="error">结束时间要晚于开始时间。</view>
+  </view>
+
+  <view class="field">
+    <text class="label">一起去的人</text>
+    <view class="group">
+      <view wx:for="{{people}}" wx:key="userId" class="row" data-id="{{item.userId}}" bindtap="toggle">
+        <checkbox checked="{{item.checked}}" color="#007aff" />
+        <view class="row-main"><view class="row-title">{{item.name}}</view></view>
+        <text wx:if="{{item.state}}" class="{{item.state === 'free' ? 'muted' : 'state-strong'}}">{{item.stateLabel}}</text>
+      </view>
+    </view>
+    <view class="hint">已选 {{selectedCount}} / {{people.length}} 人。勾上的人会在收件箱里看到邀请。</view>
+  </view>
+
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <button class="btn" disabled="{{saving || invalid || selectedCount === 0}}" bindtap="submit">
+    {{saving ? '发送中…' : (asksOthers ? '发出邀请' : '保存行程')}}
+  </button>
+</view>

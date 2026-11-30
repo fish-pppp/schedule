@@ -1,0 +1,22 @@
+<view class="page">
+  <view class="head"><text class="title-large">我的</text></view>
+
+  <view class="field">
+    <text class="label">昵称</text>
+    <input class="input" type="nickname" value="{{name}}" maxlength="20" bindinput="onInput" bindblur="onInput" />
+  </view>
+  <button class="btn" disabled="{{saving || !name || name === saved}}" bindtap="save">{{saving ? '保存中…' : '保存昵称'}}</button>
+
+  <view class="legacy" wx:if="{{!linked}}">
+    <text class="hint">以前在网站上用过？</text>
+    <text class="link" bindtap="openLink">绑定网站账号</text>
+  </view>
+
+  <view class="section-label">谁能看到什么</view>
+  <view class="group rules">
+    <view class="rule">你自己始终能看到自己占用和行程的标题、地点。</view>
+    <view class="rule">同一个搭子组能看到本组行程的标题、地点和谁参加。个人占用默认也能看到标题，勾选「只显示忙碌」后只显示忙碌。</view>
+    <view class="rule">其他搭子组里的人只看到你「忙碌」或「可能忙」，看不到另一个组的标题和地点。</view>
+    <view class="rule">不在同一个组的人什么都看不到。时间按北京时间。</view>
+  </view>
+</view>

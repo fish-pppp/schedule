@@ -1,0 +1,17 @@
+<view class="page">
+  <view class="head"><text class="title-large">绑定网站账号</text></view>
+  <view class="hint intro">
+    以前在网站上用过搭子日程？输入网站的邮箱和密码，绑定后原来的搭子组、占用和行程都会出现在这里，以后用微信直接打开。
+  </view>
+  <view class="field">
+    <text class="label">邮箱</text>
+    <input class="input" type="text" value="{{email}}" maxlength="120" placeholder="网站登录用的邮箱" bindinput="onEmail" />
+  </view>
+  <view class="field">
+    <text class="label">密码</text>
+    <input class="input" password="{{true}}" value="{{password}}" maxlength="128" placeholder="网站的密码" bindinput="onPassword" />
+  </view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <button class="btn" disabled="{{saving}}" bindtap="save">{{saving ? '验证中…' : '绑定'}}</button>
+  <view class="hint note">密码只用来核对这一次，小程序不会保存。忘了密码的话，可以返回直接设个昵称开始用。</view>
+</view>

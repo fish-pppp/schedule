@@ -1,0 +1,26 @@
+.inbox-section {
+  margin-bottom: 28px;
+}
+
+.section-label.first {
+  margin-top: 0;
+}
+
+.block-title {
+  margin-top: 2px;
+}
+
+.more-toggle {
+  display: inline-block;
+  margin-top: 12px;
+}
+
+.more {
+  margin-top: 8px;
+}
+
+.more-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}

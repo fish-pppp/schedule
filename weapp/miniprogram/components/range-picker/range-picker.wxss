@@ -1,0 +1,11 @@
+.rp-text {
+  font-size: 17px;
+}
+
+.rp-chip {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #eeeef0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}

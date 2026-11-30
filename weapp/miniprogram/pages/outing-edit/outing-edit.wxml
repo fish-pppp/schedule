@@ -1,0 +1,27 @@
+<view class="page" wx:if="{{loaded && pickerInit}}">
+  <view class="hint top-hint">
+    {{revise ? title + ' · ' + groupName + '。改了时间之后，其他人要在收件箱里重新同意。' : groupName}}
+  </view>
+
+  <block wx:if="{{!revise}}">
+    <view class="field">
+      <text class="label">行程</text>
+      <input class="input" value="{{title}}" maxlength="80" bindinput="onTitle" />
+    </view>
+    <view class="field">
+      <text class="label">地点</text>
+      <input class="input" value="{{place}}" maxlength="120" placeholder="可选" bindinput="onPlace" />
+    </view>
+  </block>
+
+  <view class="field">
+    <text class="label">时间</text>
+    <range-picker value="{{pickerInit}}" bind:change="onRange" />
+    <view wx:if="{{invalid}}" class="error">结束时间要晚于开始时间。</view>
+  </view>
+
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <button class="btn" disabled="{{saving || invalid}}" bindtap="save">
+    {{saving ? '保存中…' : (revise ? '发出新时间' : '保存')}}
+  </button>
+</view>

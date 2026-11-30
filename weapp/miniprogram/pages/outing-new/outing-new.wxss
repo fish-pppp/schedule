@@ -1,0 +1,14 @@
+.top-hint {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.state-strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+checkbox {
+  transform: scale(0.85);
+}

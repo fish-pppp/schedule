@@ -1,0 +1,428 @@
+/* 延续网站的 iOS 风格：浅灰底、白色圆角分组、蓝色强调色。 */
+page {
+  --paper: #f2f2f7;
+  --ink: #1c1c1e;
+  --card: #ffffff;
+  --line: #e5e5ea;
+  --muted: #8e8e93;
+  --accent: #007aff;
+  --danger: #ff3b30;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.page {
+  padding: 8px 16px 40px;
+  box-sizing: border-box;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 0 4px;
+}
+
+.title-large {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.head-links {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
+.link {
+  color: var(--accent);
+  font-size: 17px;
+}
+
+.link-sm {
+  color: var(--accent);
+  font-size: 15px;
+}
+
+.danger {
+  color: var(--danger);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 13px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 0 4px;
+  margin-top: 8px;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 15px;
+  padding: 0 4px;
+}
+
+.section-label {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 0 16px;
+  margin: 24px 0 8px;
+}
+
+.section {
+  margin-bottom: 28px;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 0 4px;
+}
+
+/* 白色分组列表 */
+.group {
+  background: var(--card);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 16px;
+  box-sizing: border-box;
+  background: var(--card);
+}
+
+.row + .row::before,
+.block + .block::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 16px;
+  height: 1px;
+  transform: scaleY(0.5);
+  background: rgba(60, 60, 67, 0.29);
+}
+
+.row-hover {
+  background: #e5e5ea;
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-title {
+  font-size: 17px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-sub {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-value {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.chevron {
+  color: #c7c7cc;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.block {
+  position: relative;
+  padding: 14px 16px 16px;
+  background: var(--card);
+}
+
+.block-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* 表单 */
+.field {
+  margin-bottom: 16px;
+}
+
+.label {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0 4px 6px;
+}
+
+.input {
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 17px;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 14px;
+  margin: 8px 4px;
+}
+
+/* 按钮：覆盖原生 button 样式 */
+button.btn,
+button.btn-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 46px;
+  margin: 0;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 46px;
+}
+
+button.btn {
+  background: var(--accent);
+  color: #fff;
+}
+
+button.btn[disabled] {
+  background: #a3c9ff !important;
+  color: #fff !important;
+}
+
+button.btn-secondary {
+  background: #e5e5ea;
+  color: var(--ink);
+}
+
+button.btn::after,
+button.btn-secondary::after,
+button.plain::after {
+  border: none;
+}
+
+button.plain {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  line-height: inherit;
+  font-size: inherit;
+  color: var(--accent);
+}
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.btn-row button {
+  flex: 1;
+}
+
+/* 分段控件 */
+.segmented {
+  display: flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: #e5e5ea;
+}
+
+.segment {
+  flex: 1;
+  height: 30px;
+  line-height: 30px;
+  border-radius: 7px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: #3a3a3c;
+}
+
+.segment.on {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* 月历 */
+.calendar {
+  background: var(--card);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.weekdays {
+  display: flex;
+  padding: 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.weekdays text {
+  flex: 1;
+}
+
+.week {
+  display: flex;
+}
+
+.cell {
+  flex: 1;
+  width: 0;
+  min-height: 72px;
+  padding: 2px;
+  box-sizing: border-box;
+  border-right: 1px solid rgba(229, 229, 234, 0.8);
+  border-bottom: 1px solid rgba(229, 229, 234, 0.8);
+  overflow: hidden;
+}
+
+.cell.out {
+  background: #f6f6f8;
+}
+
+.cell.selected {
+  background: #e8f2ff;
+}
+
+.cell-num-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 2px;
+}
+
+.cell-num {
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+  border-radius: 50%;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.cell-num.today {
+  background: var(--accent);
+  color: #fff;
+}
+
+.cell-num.rest {
+  color: var(--danger);
+}
+
+.cell-num.faded,
+.cell-text.faded {
+  color: #c7c7cc;
+}
+
+.cell-holiday {
+  width: 100%;
+  font-size: 10px;
+  line-height: 12px;
+  text-align: center;
+  font-weight: 500;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.cell-holiday.off {
+  color: var(--danger);
+}
+
+.cell-chip {
+  margin-top: 2px;
+  padding: 0 2px;
+  border-radius: 3px;
+  color: #fff;
+  font-size: 10px;
+  line-height: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cell-text {
+  margin-top: 2px;
+  padding: 0 2px;
+  font-size: 10px;
+  line-height: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.holiday-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.holiday-note.off {
+  color: var(--danger);
+}
+
+.spacer {
+  height: 24px;
+}

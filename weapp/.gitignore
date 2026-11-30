@@ -1,0 +1,5 @@
+node_modules/
+project.private.config.json
+# 网站数据导出（含密码哈希和邮箱），不要提交
+cloudfunctions/migrate/data.json
+.migrate-token

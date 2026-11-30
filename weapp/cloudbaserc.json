@@ -1,0 +1,16 @@
+{
+  "version": "2.0",
+  "envId": "crude-jackal-d5golo9y5b5647822",
+  "functionRoot": "./cloudfunctions",
+  "functions": [
+    {
+      "name": "api",
+      "runtime": "Nodejs18.15",
+      "timeout": 10,
+      "memorySize": 256,
+      "installDependency": true,
+      "handler": "index.main",
+      "ignore": ["node_modules", "node_modules/**/*"]
+    }
+  ]
+}

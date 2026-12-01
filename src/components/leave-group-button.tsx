@@ -32,7 +32,7 @@ export function LeaveGroupButton({
       <input type="hidden" name="groupId" value={groupId} />
       <button
         type="submit"
-        className="shrink-0 px-2 py-1.5 text-[15px] font-medium text-[#ff3b30] disabled:opacity-40"
+        className="inline-flex h-8 items-center justify-center rounded-full px-2.5 text-[14px] font-medium text-danger disabled:opacity-40"
         disabled={pending}
       >
         {pending ? "退出中…" : "退出"}

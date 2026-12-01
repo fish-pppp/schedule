@@ -44,7 +44,7 @@ export function ReviseTimeForm({
         </label>
       </div>
       {state.error ? (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       ) : null}

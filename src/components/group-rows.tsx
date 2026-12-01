@@ -12,7 +12,7 @@ export function GroupRows({
           <Link href={`/groups/${group.id}`} className="inset-row">
             {index > 0 ? <span className="inset-line" aria-hidden="true" /> : null}
             <span
-              className="grid size-8 shrink-0 place-items-center rounded-[9px] text-[15px] font-semibold text-white"
+              className="grid size-8 shrink-0 place-items-center rounded-xl text-[15px] font-semibold text-white"
               style={{ backgroundColor: group.color }}
               aria-hidden="true"
             >
@@ -30,7 +30,7 @@ export function GroupRows({
 
 export function Chevron() {
   return (
-    <svg width="7" height="12" viewBox="0 0 7 12" aria-hidden="true" className="shrink-0 text-[#c7c7cc]">
+    <svg width="7" height="12" viewBox="0 0 7 12" aria-hidden="true" className="shrink-0 text-faint">
       <path
         d="M1 1.2 5.8 6 1 10.8"
         fill="none"

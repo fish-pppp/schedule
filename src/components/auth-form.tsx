@@ -87,7 +87,7 @@ export function AuthForm({ mode, nextPath }: { mode: "login" | "register"; nextP
         />
       </div>
       {error ? (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       ) : null}

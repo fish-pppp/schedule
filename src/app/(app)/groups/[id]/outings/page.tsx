@@ -37,8 +37,8 @@ async function OutingsContent({
   if (!data) {
     return (
       <main id="main" className="space-y-3">
-        <h1 className="text-2xl font-semibold">找不到这个搭子组</h1>
-        <Link href="/groups" className="text-sm font-medium text-accent">
+        <h1 className="page-title">找不到这个搭子组</h1>
+        <Link href="/groups" className="back-link">
           回到搭子组
         </Link>
       </main>
@@ -47,11 +47,11 @@ async function OutingsContent({
 
   return (
     <main id="main" className="mx-auto max-w-lg">
-      <Link href={`/groups/${id}?month=${data.month}`} className="text-[15px] text-accent">
+      <Link href={`/groups/${id}?month=${data.month}`} className="back-link">
         ‹ {data.group.name}
       </Link>
-      <h1 className="mt-1 px-0.5 text-[34px] leading-tight font-semibold tracking-tight">后续行程</h1>
-      <div className="mt-6">
+      <h1 className="page-title mt-1">后续行程</h1>
+      <div className="mt-4">
         <OutingList
           outings={data.outings}
           members={data.members}

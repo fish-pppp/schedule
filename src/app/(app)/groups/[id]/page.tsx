@@ -41,9 +41,9 @@ async function GroupContent({
   if (!data) {
     return (
       <main id="main" className="space-y-3">
-        <h1 className="text-2xl font-semibold">找不到这个搭子组</h1>
+        <h1 className="page-title">找不到这个搭子组</h1>
         <p className="text-sm text-muted">它可能不存在，或者你还不在里面。</p>
-        <Link href="/" className="text-sm font-medium text-accent">
+        <Link href="/" className="back-link">
           回到首页
         </Link>
       </main>
@@ -59,7 +59,7 @@ async function GroupContent({
   const outingsHref = `/groups/${id}/outings?month=${data.month}`;
 
   return (
-    <main id="main" className="flex h-[calc(100dvh-11rem)] flex-col gap-3 overflow-hidden">
+    <main id="main" className="flex flex-col gap-3">
       <GroupInfo
         groupId={id}
         name={data.group.name}
@@ -69,16 +69,16 @@ async function GroupContent({
         sole={data.members.length <= 1}
       />
 
-      <div className="flex shrink-0 items-end justify-between gap-3 px-1">
-        <h2 className="text-[22px] font-semibold tracking-tight">{formatMonthTitle(data.month)}</h2>
-        <div className="mb-0.5 flex items-center text-accent">
-          <Link className="grid size-8 place-items-center text-[22px] leading-none" href={`/groups/${id}?month=${addMonths(data.month, -1)}`} aria-label="上个月">
+      <div className="flex shrink-0 items-center justify-between gap-3">
+        <h2 className="text-[17px] font-semibold tracking-tight">{formatMonthTitle(data.month)}</h2>
+        <div className="flex shrink-0 items-center whitespace-nowrap rounded-full bg-card px-0.5 text-[14px] font-medium text-accent shadow-[0_0_0_0.5px_rgba(26,25,22,0.06)]">
+          <Link className="grid size-8 place-items-center text-[20px] leading-none" href={`/groups/${id}?month=${addMonths(data.month, -1)}`} aria-label="上个月">
             ‹
           </Link>
-          <Link className="px-1 text-[15px]" href={`/groups/${id}`}>
+          <Link className="px-1" href={`/groups/${id}`}>
             今天
           </Link>
-          <Link className="grid size-8 place-items-center text-[22px] leading-none" href={`/groups/${id}?month=${addMonths(data.month, 1)}`} aria-label="下个月">
+          <Link className="grid size-8 place-items-center text-[20px] leading-none" href={`/groups/${id}?month=${addMonths(data.month, 1)}`} aria-label="下个月">
             ›
           </Link>
         </div>

@@ -1,14 +1,18 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", var(--font-noto), "Noto Sans SC", sans-serif;
-  --color-paper: #f2f2f7;
-  --color-ink: #1c1c1e;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", var(--font-noto), "Noto Sans SC", sans-serif;
+  --color-paper: #f4f3ef;
+  --color-ink: #1a1916;
   --color-card: #ffffff;
-  --color-line: #e5e5ea;
-  --color-muted: #8e8e93;
-  --color-accent: #007aff;
-  --color-maybe: #ff9500;
+  --color-line: #e6e2d8;
+  --color-muted: #6e6a62;
+  --color-faint: #b7b2a6;
+  --color-accent: #1b7a45;
+  --color-soft: #e7f4ec;
+  --color-maybe: #b57812;
+  --color-danger: #c6453c;
+  --color-track: #e8e4da;
 }
 
 body {
@@ -19,8 +23,132 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+::selection {
+  background: #d7eedf;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--color-accent);
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-accent);
+}
+
+.action-pill {
+  display: inline-flex;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--color-accent);
+  padding: 0 0.9rem;
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+}
+
+.action-pill:active {
+  opacity: 0.82;
+}
+
+.section-label {
+  margin-bottom: 0.5rem;
+  padding-inline: 0.15rem;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.quiet-note {
+  border-radius: 16px;
+  background: #fff;
+  padding: 1.05rem 1rem;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-muted);
+  box-shadow: 0 0 0 0.5px rgba(26, 25, 22, 0.05);
+}
+
+.segment,
+.choice {
+  display: inline-flex;
+  gap: 2px;
+  border-radius: 12px;
+  background: var(--color-track);
+  padding: 3px;
+}
+
+.choice {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.segment a,
+.segment button,
+.choice button {
+  border-radius: 9px;
+  padding: 0.28rem 0.8rem;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--color-muted);
+}
+
+.choice button {
+  height: 2rem;
+  padding-inline: 0.4rem;
+}
+
+.segment .is-on,
+.choice .is-on {
+  background: #fff;
+  color: var(--color-ink);
+  box-shadow: 0 1px 2px rgba(26, 25, 22, 0.08);
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-radius: 12px;
+  background: var(--color-paper);
+  padding: 0.75rem 0.85rem;
+  font-size: 16px;
+}
+
+.month-fit {
+  display: flex;
+  height: min(32rem, calc(100dvh - 17rem));
+  min-height: 18rem;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.surface {
+  border-radius: 20px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(26, 25, 22, 0.04),
+    0 0 0 0.5px rgba(26, 25, 22, 0.06);
 }
 
 .slot-dialog {
@@ -29,7 +157,9 @@ body {
   max-height: min(40rem, calc(100vh - 2rem));
   overflow: auto;
   border: 0;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.22);
+  border-radius: 20px;
+  background: var(--color-paper);
+  box-shadow: 0 18px 50px rgba(26, 25, 22, 0.18);
 }
 
 @media (max-width: 640px) {
@@ -43,7 +173,7 @@ body {
 }
 
 .slot-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.32);
+  background: rgba(26, 25, 22, 0.38);
 }
 
 .month-mark {
@@ -65,7 +195,7 @@ body {
 .day-timetable {
   overflow: hidden;
   border-radius: 0.75rem;
-  background-color: #f2f2f7;
+  background-color: #f7f6f2;
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
@@ -113,8 +243,11 @@ body {
 
 .inset-group {
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 16px;
   background: #fff;
+  box-shadow:
+    0 1px 2px rgba(26, 25, 22, 0.04),
+    0 0 0 0.5px rgba(26, 25, 22, 0.05);
 }
 
 .inset-row {
@@ -122,30 +255,35 @@ body {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: 3.25rem;
-  padding: 0.6rem 1rem;
+  min-height: 3.5rem;
+  padding: 0.7rem 0.95rem;
   background: #fff;
+}
+
+a.inset-row:active,
+button.inset-row:active {
+  background: #f7f6f2;
 }
 
 .inset-line {
   position: absolute;
   top: 0;
   right: 0;
-  left: 3.75rem;
-  height: 0.5px;
-  background: rgba(60, 60, 67, 0.22);
+  left: 3.7rem;
+  height: 1px;
+  background: var(--color-line);
 }
 
 .inset-line.is-flush {
-  left: 1rem;
+  left: 0.95rem;
 }
 
 .inset-block {
   position: relative;
   background: #fff;
-  padding: 0.9rem 1rem 1rem;
+  padding: 0.95rem 1rem 1rem;
 }
 
 .inset-group > li + li > .inset-block {
-  box-shadow: inset 0 0.5px 0 rgba(60, 60, 67, 0.22);
+  box-shadow: inset 0 1px 0 var(--color-line);
 }

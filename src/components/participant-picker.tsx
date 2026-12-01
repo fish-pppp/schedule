@@ -20,8 +20,8 @@ export function ParticipantPicker({
   return (
     <fieldset className="space-y-2">
       <legend className="text-[13px] font-medium text-muted">一起去的人</legend>
-      <p className="text-[13px] text-muted">勾上的人会在收件箱里看到邀请。他们同意之后，行程才出现在日历上。</p>
-      <ul className="overflow-hidden rounded-2xl bg-card">
+      <p className="text-[13px] leading-5 text-muted">勾上的人会在收件箱里看到邀请。他们同意之后，行程才出现在日历上。</p>
+      <ul className="inset-group">
         {people.map((person) => {
           const checked = selected.includes(person.userId);
           const name = person.userId === viewerId ? `${person.name}（我）` : person.name;
@@ -34,11 +34,19 @@ export function ParticipantPicker({
                   value={person.userId}
                   checked={checked}
                   onChange={() => onToggle(person.userId)}
-                  className="size-5 accent-[#007aff]"
+                  className="size-5"
                 />
                 <span className="min-w-0 flex-1 truncate">{name}</span>
                 {person.state ? (
-                  <span className={person.state === "free" ? "text-sm text-muted" : "text-sm font-medium"}>
+                  <span
+                    className={
+                      person.state === "free"
+                        ? "text-[13px] text-muted"
+                        : person.state === "maybe"
+                          ? "text-[13px] font-medium text-maybe"
+                          : "text-[13px] font-medium text-ink"
+                    }
+                  >
                     {stateLabel[person.state]}
                   </span>
                 ) : null}

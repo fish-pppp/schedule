@@ -22,7 +22,7 @@ async function AuthedShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <SiteHeader name={session.user.name} />
-      <div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-28">{children}</div>
+      <div className="mx-auto w-full max-w-lg px-4 pt-4 pb-28">{children}</div>
       <TabBar invites={await countOpenInvites(session.user.id)} />
     </>
   );

@@ -21,8 +21,8 @@ async function InboxContent() {
 
   return (
     <main id="main" className="mx-auto max-w-lg">
-      <h1 className="px-1 text-[34px] leading-tight font-semibold tracking-tight">收件箱</h1>
-      <div className="mt-6">
+      <h1 className="page-title">收件箱</h1>
+      <div className="mt-4">
         <InboxList received={data.received} sent={data.sent} waiting={data.waiting} viewerId={user.id} />
       </div>
     </main>

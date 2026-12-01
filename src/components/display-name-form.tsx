@@ -45,12 +45,12 @@ export function DisplayNameForm({ name }: { name: string }) {
         <input className={inputClass} name="name" defaultValue={name} required maxLength={40} autoComplete="nickname" />
       </label>
       {error ? (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       ) : null}
       {saved ? <p className="text-sm text-muted">已保存</p> : null}
-      <button className={buttonClass} type="submit" disabled={pending}>
+      <button className={`${buttonClass} w-full`} type="submit" disabled={pending}>
         {pending ? "保存中…" : "保存"}
       </button>
     </form>

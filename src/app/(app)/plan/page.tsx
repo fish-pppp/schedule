@@ -64,13 +64,13 @@ async function PlanContent({
     const selected = friend ? [user.id, friend.userId] : [user.id];
     return (
       <main id="main" className="mx-auto max-w-lg space-y-4">
-        <Link href={hrefFor(date)} className="text-[15px] text-accent">
+        <Link href={hrefFor(date)} className="back-link">
           ‹ 约一下
         </Link>
-        <h1 className="text-[34px] leading-tight font-semibold tracking-tight">
+        <h1 className="page-title">
           {friend ? `约${friend.name}` : access.groupName}
         </h1>
-        {friend ? <p className="px-1 text-[15px] text-muted">记在{access.groupName}。别的组只能看到忙碌。</p> : null}
+        {friend ? <p className="text-[15px] leading-6 text-muted">记在{access.groupName}。别的组只能看到忙碌。</p> : null}
         <div className={cardClass}>
           <OutingForm
             key={`${params.group}-${friend?.userId ?? "group"}-${date}`}
@@ -92,11 +92,11 @@ async function PlanContent({
       const members = await listGroupMembers(only.id);
       return (
         <main id="main" className="mx-auto max-w-lg space-y-4">
-          <Link href={hrefFor(date)} className="text-[15px] text-accent">
+          <Link href={hrefFor(date)} className="back-link">
             ‹ 约一下
           </Link>
-          <h1 className="text-[34px] leading-tight font-semibold tracking-tight">约{friend.name}</h1>
-          <p className="px-1 text-[15px] text-muted">记在{only.name}。别的组只能看到忙碌。</p>
+          <h1 className="page-title">约{friend.name}</h1>
+          <p className="text-[15px] leading-6 text-muted">记在{only.name}。别的组只能看到忙碌。</p>
           <div className={cardClass}>
             <OutingForm
               key={`${only.id}-${friend.userId}-${date}`}
@@ -112,20 +112,20 @@ async function PlanContent({
     }
     return (
       <main id="main" className="mx-auto max-w-lg">
-        <Link href={hrefFor(date)} className="text-[15px] text-accent">
+        <Link href={hrefFor(date)} className="back-link">
           ‹ 约一下
         </Link>
-        <h1 className="mt-1 text-[34px] leading-tight font-semibold tracking-tight">约{friend.name}</h1>
-        <p className="mt-2 px-1 text-[15px] text-muted">记在哪个搭子组。别的组只能看到忙碌。</p>
+        <h1 className="page-title mt-1">约{friend.name}</h1>
+        <p className="mt-2 text-[15px] leading-6 text-muted">记在哪个搭子组。别的组只能看到忙碌。</p>
         {shared.length === 0 ? (
-          <p className="mt-6 px-1 text-[15px] text-muted">你们还没有共同的搭子组。</p>
+          <p className="quiet-note mt-5">你们还没有共同的搭子组。</p>
         ) : (
           <ul className="inset-group mt-6">
             {shared.map((group, index) => (
               <li key={group.id}>
                 <Link href={hrefFor(date, { group: group.id, with: friend.userId })} className="inset-row">
                   {index > 0 ? <span className="inset-line is-flush" aria-hidden="true" /> : null}
-                  <span className="size-2.5 shrink-0 rounded-[4px]" style={{ backgroundColor: group.color }} aria-hidden="true" />
+                  <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: group.color }} aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate text-[17px]">{group.name}</span>
                   <Chevron />
                 </Link>
@@ -139,16 +139,17 @@ async function PlanContent({
 
   return (
     <main id="main" className="mx-auto max-w-lg">
-      <Link href="/" className="text-[15px] text-accent">
+      <Link href="/" className="back-link">
         ‹ 日程
       </Link>
-      <h1 className="mt-1 text-[34px] leading-tight font-semibold tracking-tight">约一下</h1>
-      <p className="mt-2 px-1 text-[15px] text-muted">约一整组，或只约一个已经同组的人。时间按北京时间。</p>
-      <h2 className="mt-8 mb-2 px-1 text-[13px] text-muted">搭子组</h2>
+      <h1 className="page-title mt-1">约一下</h1>
+      <p className="mt-2 text-[15px] leading-6 text-muted">约一整组，或约一个同组的人。</p>
+      <p className="text-[15px] leading-6 text-muted">时间按北京时间。</p>
+      <h2 className="section-label mt-6">搭子组</h2>
       {targets.groups.length === 0 ? (
-        <p className="px-1 text-[15px] text-muted">
+        <p className="quiet-note">
           还没有组。{" "}
-          <Link href="/groups/new" className="text-accent">
+          <Link href="/groups/new" className="font-medium text-accent">
             新建一个
           </Link>
         </p>
@@ -158,7 +159,7 @@ async function PlanContent({
             <li key={group.id}>
               <Link href={hrefFor(date, { group: group.id })} className="inset-row">
                 {index > 0 ? <span className="inset-line is-flush" aria-hidden="true" /> : null}
-                <span className="size-2.5 shrink-0 rounded-[4px]" style={{ backgroundColor: group.color }} aria-hidden="true" />
+                <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: group.color }} aria-hidden="true" />
                 <span className="min-w-0 flex-1 truncate text-[17px]">{group.name}</span>
                 <Chevron />
               </Link>
@@ -166,9 +167,9 @@ async function PlanContent({
           ))}
         </ul>
       )}
-      <h2 className="mt-8 mb-2 px-1 text-[13px] text-muted">好友</h2>
+      <h2 className="section-label mt-6">好友</h2>
       {targets.friends.length === 0 ? (
-        <p className="px-1 text-[15px] text-muted">同组之后，人会出现在这里。</p>
+        <p className="quiet-note">同组之后，人会出现在这里。</p>
       ) : (
         <ul className="inset-group">
           {targets.friends.map((person, index) => {
@@ -195,9 +196,9 @@ async function PlanContent({
 function Missing({ title, body, date }: { title: string; body: string; date: string }) {
   return (
     <main id="main" className="mx-auto max-w-lg space-y-3">
-      <h1 className="text-2xl font-semibold">{title}</h1>
-      <p className="text-sm text-muted">{body}</p>
-      <Link href={hrefFor(date)} className="text-sm font-medium text-accent">
+      <h1 className="page-title">{title}</h1>
+      <p className="text-[15px] leading-6 text-muted">{body}</p>
+      <Link href={hrefFor(date)} className="back-link">
         返回约一下
       </Link>
     </main>

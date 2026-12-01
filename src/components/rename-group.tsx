@@ -54,30 +54,30 @@ export function RenameGroup({
       <button
         type="button"
         onClick={open}
-        className="flex min-w-0 items-center gap-2 text-left text-[22px] leading-none font-semibold tracking-tight"
+        className="flex min-w-0 items-center gap-2 text-left text-[20px] leading-none font-semibold tracking-tight"
         aria-label={`修改组名，当前是${name}`}
       >
-        <span className="inline-block size-2.5 shrink-0 rounded-[4px]" style={{ backgroundColor: color }} aria-hidden="true" />
+        <span className="inline-block size-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
         <span className="truncate">{name}</span>
         <Pencil />
       </button>
       <dialog
         ref={dialogRef}
-        className="slot-dialog rounded-[28px] bg-paper p-5 text-ink"
+        className="slot-dialog p-5 text-ink"
         onClick={(event) => {
           if (event.target === dialogRef.current) dialogRef.current?.close();
         }}
         onClose={() => setError(null)}
       >
         <form onSubmit={onSubmit} className="space-y-4">
-          <h2 className="text-[20px] font-semibold tracking-tight">修改组名</h2>
+          <h2 className="page-title">修改组名</h2>
           <label className="block">
             <span className={labelClass}>组名</span>
             <input className={inputClass} name="name" defaultValue={name} required maxLength={40} />
           </label>
           <input type="hidden" name="groupId" value={groupId} />
           {error ? (
-            <p role="alert" className="text-sm text-accent">
+            <p role="alert" className="text-sm text-danger">
               {error}
             </p>
           ) : null}

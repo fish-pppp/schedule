@@ -14,11 +14,11 @@ export function JoinForm({ code }: { code: string }) {
     <form action={action} className="space-y-4">
       <input type="hidden" name="code" value={code} />
       {state.error ? (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       ) : null}
-      <button className={buttonClass} type="submit" disabled={pending}>
+      <button className={`${buttonClass} w-full`} type="submit" disabled={pending}>
         {pending ? "加入中…" : "加入这个组"}
       </button>
     </form>

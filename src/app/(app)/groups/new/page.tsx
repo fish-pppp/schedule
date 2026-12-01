@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { GroupForm } from "@/components/group-form";
@@ -19,8 +20,11 @@ async function NewGroupContent() {
 
   return (
     <main id="main" className="mx-auto max-w-lg">
-      <h1 className="px-1 text-[34px] leading-tight font-semibold tracking-tight">新建搭子组</h1>
-      <div className="inset-group mt-6 px-4 py-4">
+      <Link href="/groups" className="back-link">
+        ‹ 搭子组
+      </Link>
+      <h1 className="page-title mt-1">新建搭子组</h1>
+      <div className="inset-group mt-5 px-4 py-4">
         <GroupForm />
       </div>
     </main>

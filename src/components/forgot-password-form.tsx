@@ -180,7 +180,7 @@ export function ForgotPasswordForm({ initialEmail = "" }: { initialEmail?: strin
       ) : null}
 
       {error ? (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       ) : null}

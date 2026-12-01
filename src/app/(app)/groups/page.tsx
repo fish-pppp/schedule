@@ -23,14 +23,19 @@ async function GroupsContent() {
 
   return (
     <main id="main" className="mx-auto max-w-lg">
-      <div className="mb-5 flex items-end justify-between gap-3 px-1">
-        <h1 className="text-[34px] leading-tight font-semibold tracking-tight">搭子组</h1>
-        <Link href="/groups/new" className="mb-1 text-[17px] font-normal text-accent">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h1 className="page-title">搭子组</h1>
+        <Link href="/groups/new" className="action-pill">
           新建
         </Link>
       </div>
       {data.groups.length === 0 ? (
-        <p className="px-1 text-[15px] text-muted">还没有组。</p>
+        <p className="quiet-note">
+          还没有组。{" "}
+          <Link href="/groups/new" className="font-medium text-accent">
+            建一个
+          </Link>
+        </p>
       ) : (
         <GroupRows
           groups={data.groups.map((group) => ({

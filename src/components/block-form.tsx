@@ -32,10 +32,10 @@ export function BlockForm({ returnTo, defaultDate }: { returnTo: string; default
         <span className={labelClass}>被什么事占用</span>
         <input className={inputClass} name="title" required maxLength={80} placeholder="加班" />
       </label>
-      <label className="flex items-center justify-between rounded-xl bg-[#f2f2f7] px-3 py-3 text-[17px]">
+      <label className="toggle-row">
         <span>全天</span>
         <input
-          className="size-5 accent-[#34c759]"
+          className="size-5"
           type="checkbox"
           checked={whole}
           onChange={(event) => setWhole(event.target.checked)}
@@ -93,12 +93,12 @@ export function BlockForm({ returnTo, defaultDate }: { returnTo: string; default
         )}
       </div>
       <p className="text-sm text-muted">结束可以是之后的某一天。勾选全天就是这几天从早到晚都占用。时间按北京时间。</p>
-      <label className="flex items-center justify-between rounded-xl bg-[#f2f2f7] px-3 py-3 text-[17px]">
+      <label className="toggle-row">
         <span>只显示忙碌</span>
-        <input className="size-5 accent-[#34c759]" type="checkbox" name="hideTitle" />
+        <input className="size-5" type="checkbox" name="hideTitle" />
       </label>
       {state.error ? (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       ) : null}

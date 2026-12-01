@@ -12,7 +12,7 @@ export function SignOutButton() {
   return (
     <button
       type="button"
-      className="inline-flex h-11 w-full items-center justify-center text-[17px] text-[#ff3b30] disabled:opacity-40"
+      className="inline-flex h-12 w-full items-center justify-center text-[16px] font-medium text-danger disabled:opacity-40"
       disabled={pending}
       onClick={() => {
         setPending(true);

@@ -24,11 +24,11 @@ async function NewBlockContent({ searchParams }: { searchParams: Promise<{ retur
 
   return (
     <main id="main" className="mx-auto max-w-lg">
-      <Link href={returnTo} className="text-[15px] text-accent">
+      <Link href={returnTo} className="back-link">
         ‹ 返回
       </Link>
-      <h1 className="mt-1 text-[34px] leading-tight font-semibold tracking-tight">添加占用</h1>
-      <div className="inset-group mt-6 px-4 py-4">
+      <h1 className="page-title mt-1">添加占用</h1>
+      <div className="inset-group mt-5 px-4 py-4">
         <BlockForm returnTo={returnTo} defaultDate={currentShanghaiYmd()} />
       </div>
     </main>

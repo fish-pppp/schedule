@@ -17,7 +17,7 @@ export function GroupForm() {
         <input className={inputClass} name="name" required maxLength={40} placeholder="周五羽毛球" />
       </label>
       {state.error ? (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       ) : null}

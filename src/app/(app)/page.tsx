@@ -43,49 +43,44 @@ async function HomeContent({
 
   return (
     <main id="main" className="mx-auto max-w-lg">
-      <div className="mb-4 flex items-end justify-between gap-3 px-1">
-        <h1 className="text-[34px] leading-tight font-semibold tracking-tight">日程</h1>
-        <div className="mb-1 flex items-center gap-4">
-          <Link href="/blocks" className="text-[17px] text-accent">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h1 className="page-title">日程</h1>
+        <div className="flex items-center gap-1">
+          <Link href="/blocks" className="back-link px-2">
             占用
           </Link>
-          <Link href={`/plan?date=${selected ?? agenda.today}`} className="text-[17px] text-accent">
+          <Link href={`/plan?date=${selected ?? agenda.today}`} className="action-pill">
             约一下
           </Link>
         </div>
       </div>
 
-      <div className="mb-4 flex items-center justify-between gap-3 px-1">
-        <div className="inline-flex rounded-lg bg-[#e5e5ea] p-0.5 text-[13px] font-medium" role="tablist" aria-label="日程视图">
-          <Link
-            href="/"
-            role="tab"
-            aria-selected={!calendar}
-            className={`rounded-md px-3 py-1 ${calendar ? "text-muted" : "bg-card text-ink shadow-sm"}`}
-          >
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="segment" role="tablist" aria-label="日程视图">
+          <Link href="/" role="tab" aria-selected={!calendar} className={calendar ? undefined : "is-on"}>
             列表
           </Link>
           <Link
             href={`/?view=calendar&month=${month}`}
             role="tab"
             aria-selected={calendar}
-            className={`rounded-md px-3 py-1 ${calendar ? "bg-card text-ink shadow-sm" : "text-muted"}`}
+            className={calendar ? "is-on" : undefined}
           >
             日历
           </Link>
         </div>
         {calendar ? (
-          <div className="flex items-center text-[17px] font-semibold tracking-tight">
+          <div className="flex shrink-0 items-center whitespace-nowrap rounded-full bg-card px-0.5 text-[14px] font-semibold shadow-[0_0_0_0.5px_rgba(26,25,22,0.06)]">
             <Link
-              className="grid size-8 place-items-center text-[22px] leading-none text-accent"
+              className="grid size-8 place-items-center text-[20px] leading-none text-accent"
               href={`/?view=calendar&month=${addMonths(month, -1)}`}
               aria-label="上个月"
             >
               ‹
             </Link>
-            <span className="px-1">{formatMonthTitle(month)}</span>
+            <span className="px-0.5">{formatMonthTitle(month)}</span>
             <Link
-              className="grid size-8 place-items-center text-[22px] leading-none text-accent"
+              className="grid size-8 place-items-center text-[20px] leading-none text-accent"
               href={`/?view=calendar&month=${addMonths(month, 1)}`}
               aria-label="下个月"
             >
@@ -98,8 +93,8 @@ async function HomeContent({
       {calendar ? (
         <>
           {month !== monthKeyOf(today) ? (
-            <p className="mb-2 px-1 text-right text-[15px]">
-              <Link href="/?view=calendar" className="text-accent">
+            <p className="mb-2 text-right text-[14px]">
+              <Link href="/?view=calendar" className="font-medium text-accent">
                 回到本月
               </Link>
             </p>
@@ -114,13 +109,13 @@ async function HomeContent({
               )}
             </div>
           ) : (
-            <p className="mt-3 px-1 text-[13px] text-muted">点一天，查看当天的安排。</p>
+            <p className="quiet-note mt-3">点一天，查看当天的安排。</p>
           )}
         </>
       ) : agenda.days.length === 0 ? (
-        <p className="px-1 text-[15px] text-muted">
+        <p className="quiet-note">
           还没有安排。{" "}
-          <Link href={`/plan?date=${agenda.today}`} className="text-accent">
+          <Link href={`/plan?date=${agenda.today}`} className="font-medium text-accent">
             约一下
           </Link>
         </p>
@@ -135,14 +130,14 @@ function EmptyDay({ ymd, today }: { ymd: string; today: string }) {
   const heading = agendaDayTitle(ymd, today);
   return (
     <section>
-      <div className="mb-2 px-1">
-        <h2 className="text-[22px] font-semibold tracking-tight">{heading.title}</h2>
+      <div className="mb-2 px-0.5">
+        <h2 className="text-[17px] font-semibold tracking-tight">{heading.title}</h2>
         {heading.subtitle ? <p className="text-[13px] text-muted">{heading.subtitle}</p> : null}
         <HolidayNote ymd={ymd} />
       </div>
-      <p className="px-1 text-[15px] text-muted">
+      <p className="quiet-note">
         这天没有安排。{" "}
-        <Link href={`/plan?date=${ymd}`} className="text-accent">
+        <Link href={`/plan?date=${ymd}`} className="font-medium text-accent">
           约一下
         </Link>
       </p>

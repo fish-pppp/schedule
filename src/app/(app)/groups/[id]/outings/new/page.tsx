@@ -39,8 +39,8 @@ async function NewOutingContent({
   if (!access) {
     return (
       <main id="main" className="space-y-3">
-        <h1 className="text-2xl font-semibold">找不到这个搭子组</h1>
-        <Link href="/" className="text-sm font-medium text-accent">
+        <h1 className="page-title">找不到这个搭子组</h1>
+        <Link href="/" className="back-link">
           回到首页
         </Link>
       </main>
@@ -52,12 +52,10 @@ async function NewOutingContent({
 
   return (
     <main id="main" className="mx-auto max-w-lg space-y-4">
-      <p className="text-sm text-muted">
-        <Link href={`/groups/${id}`} className="hover:text-ink">
-          {access.groupName}
-        </Link>
-      </p>
-      <h1 className="text-3xl font-semibold tracking-tight">约一个行程</h1>
+      <Link href={`/groups/${id}`} className="back-link">
+        ‹ {access.groupName}
+      </Link>
+      <h1 className="page-title">约一个行程</h1>
       <div className={cardClass}>
         <OutingForm key={defaultDate} groupId={id} defaultDate={defaultDate} viewerId={user.id} members={members} />
       </div>

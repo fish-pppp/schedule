@@ -46,22 +46,24 @@ export function MonthBoard({
   const weeks = chunkWeeks(days);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2">
-      <ul className="-mx-1 flex shrink-0 gap-3 overflow-x-auto px-1 text-[13px] text-muted" aria-label="成员">
+    <div className="flex flex-col gap-2">
+      <ul className="-mx-1 flex shrink-0 gap-1.5 overflow-x-auto px-1 text-[13px]" aria-label="成员">
         {members.map((member) => (
-          <li key={member.userId} className="inline-flex shrink-0 items-center gap-1.5">
+          <li key={member.userId} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-card px-2.5 py-1 shadow-[0_0_0_0.5px_rgba(26,25,22,0.05)]">
             <span className="inline-block size-2 rounded-full" style={{ backgroundColor: member.color }} aria-hidden="true" />
             <span className="text-ink">{member.name}</span>
-            {member.userId === viewerId ? <span>我</span> : null}
+            {member.userId === viewerId ? <span className="text-muted">我</span> : null}
           </li>
         ))}
       </ul>
 
-      <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl bg-card">
+      <section className="surface month-fit">
         <h2 className="sr-only">{formatMonthTitle(month)}</h2>
-        <div className="grid shrink-0 grid-cols-7 border-b border-line px-1 py-1 text-center text-[11px] font-medium text-muted">
-          {WEEKDAYS.map((label) => (
-            <div key={label}>{label}</div>
+        <div className="grid shrink-0 grid-cols-7 border-b border-line px-1 py-2 text-center text-[12px] font-medium text-muted">
+          {WEEKDAYS.map((label, index) => (
+            <div key={label} className={index >= 5 ? "text-danger" : undefined}>
+              {label}
+            </div>
           ))}
         </div>
         <div
@@ -95,7 +97,7 @@ export function MonthBoard({
       <dialog
         ref={dialogRef}
         aria-labelledby={titleId}
-        className="slot-dialog rounded-[28px] bg-paper p-0 text-ink backdrop:bg-black/35"
+        className="slot-dialog p-0 text-ink"
         onClose={() => setCreating(false)}
         onClick={(event) => {
           if (event.target === dialogRef.current) setCreating(false);
@@ -140,16 +142,16 @@ function DayCell({
   return (
     <button
       type="button"
-      className={`flex h-full min-h-0 flex-col overflow-hidden border-b border-r border-line/80 p-0.5 text-left hover:bg-[#f7f7fa] ${
-        inMonth ? "" : "bg-[#f6f6f8]"
+      className={`flex h-full min-h-0 flex-col overflow-hidden border-b border-r border-line/80 p-0.5 text-left active:bg-paper ${
+        inMonth ? "bg-card" : "bg-paper"
       }`}
       onClick={() => onOpen(day)}
       aria-label={dayLabel(day, marks)}
     >
       <span className="mb-0.5 flex w-full shrink-0 flex-col items-center">
         <span
-          className={`inline-grid size-5 place-items-center rounded-full text-[12px] font-medium ${
-            isToday ? "bg-accent text-white" : inMonth ? (rest ? "text-[#ff3b30]" : "text-ink") : "text-[#c7c7cc]"
+          className={`inline-grid size-6 place-items-center rounded-full text-[13px] font-medium ${
+            isToday ? "bg-accent text-white" : inMonth ? (rest ? "text-danger" : "text-ink") : "text-faint"
           }`}
         >
           {dayNumber}
@@ -168,7 +170,7 @@ function DayCell({
               }
               aria-hidden="true"
             />
-            <span className={`truncate text-[10px] leading-none ${inMonth ? "text-ink" : "text-[#c7c7cc]"}`}>
+            <span className={`truncate text-[10px] leading-none ${inMonth ? "text-ink" : "text-faint"}`}>
               {mark.label}
             </span>
           </span>
@@ -277,7 +279,7 @@ function SlotForm({
       <input type="hidden" name="endTime" value={end} />
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 id={titleId} className="text-[22px] font-semibold tracking-tight">
+          <h2 id={titleId} className="page-title">
             {heading}
           </h2>
           <HolidayNote ymd={day} />
@@ -285,15 +287,15 @@ function SlotForm({
             {allDay ? "这一整天" : "自己定开始和结束，或改成全天"}。别人要在收件箱里同意，行程才会出现。
           </p>
         </div>
-        <button type="button" className="text-sm font-medium text-accent" onClick={onClose}>
+        <button type="button" className="back-link" onClick={onClose}>
           取消
         </button>
       </div>
-      <label className="flex items-center justify-between rounded-2xl bg-card px-3 py-3 text-[17px]">
+      <label className="toggle-row">
         <span>全天</span>
         <input
           type="checkbox"
-          className="size-5 accent-[#34c759]"
+          className="size-5"
           checked={allDay}
           onChange={(event) => setAllDay(event.target.checked)}
         />
@@ -330,9 +332,9 @@ function SlotForm({
       />
       {invalid ? <p className="text-sm text-muted">结束时间要晚于开始时间。</p> : null}
       {nobody ? <p className="text-sm text-muted">先勾选一起去的人。</p> : null}
-      {preview && "error" in preview ? <p className="text-sm text-accent">{preview.error}</p> : null}
+      {preview && "error" in preview ? <p className="text-sm text-danger">{preview.error}</p> : null}
       {state.error ? (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       ) : null}

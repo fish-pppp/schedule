@@ -22,14 +22,14 @@ export function InboxList({
   ].filter((section) => section.items.length > 0);
 
   if (sections.length === 0) {
-    return <p className="px-1 text-[15px] text-muted">没有待处理的行程。</p>;
+    return <p className="quiet-note">没有待处理的行程。</p>;
   }
 
   return (
     <div className="space-y-8">
       {sections.map((section) => (
         <section key={section.key}>
-          <h2 className="mb-2 px-4 text-[13px] text-muted">{section.title}</h2>
+          <h2 className="section-label">{section.title}</h2>
           <ul className="inset-group">
             {section.items.map((plan) => (
               <li key={plan.id} className="inset-block">
@@ -58,7 +58,7 @@ export function InboxList({
                   </div>
                 ) : null}
                 <details className="mt-3">
-                  <summary className="cursor-pointer text-[15px] text-accent">更多</summary>
+                  <summary className="cursor-pointer text-[15px] font-medium text-accent">更多</summary>
                   <p className="mt-3 text-[13px] text-muted">{statusLine(plan.people)}</p>
                   <div className="mt-3">
                     <ReviseTimeForm outingId={plan.id} {...timeFields(plan)} />
@@ -66,7 +66,7 @@ export function InboxList({
                   {section.sent ? (
                     <form action={deleteOuting} className="mt-3">
                       <input type="hidden" name="outingId" value={plan.id} />
-                      <button type="submit" className="text-[15px] text-[#ff3b30]">
+                      <button type="submit" className="text-[15px] font-medium text-danger">
                         撤回
                       </button>
                     </form>

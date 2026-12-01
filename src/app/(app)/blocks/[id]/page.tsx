@@ -27,8 +27,8 @@ async function EditBlockContent({ params }: { params: Promise<{ id: string }> })
   if (!block) {
     return (
       <main id="main" className="mx-auto max-w-lg space-y-3">
-        <h1 className="text-[22px] font-semibold">找不到这段占用</h1>
-        <Link href="/blocks" className="text-[15px] text-accent">
+        <h1 className="page-title">找不到这段占用</h1>
+        <Link href="/blocks" className="back-link">
           回到占用
         </Link>
       </main>
@@ -39,11 +39,11 @@ async function EditBlockContent({ params }: { params: Promise<{ id: string }> })
 
   return (
     <main id="main" className="mx-auto max-w-lg">
-      <Link href="/blocks" className="text-[15px] text-accent">
+      <Link href="/blocks" className="back-link">
         ‹ 占用
       </Link>
-      <h1 className="mt-1 truncate text-[34px] leading-tight font-semibold tracking-tight">{block.title}</h1>
-      <div className="inset-group mt-6 px-4 py-4">
+      <h1 className="page-title mt-1 truncate">{block.title}</h1>
+      <div className="inset-group mt-5 px-4 py-4">
         <EditBlockForm
           id={block.id}
           title={block.title}
@@ -59,7 +59,7 @@ async function EditBlockContent({ params }: { params: Promise<{ id: string }> })
       <form action={deleteBlock} className="inset-group mt-8">
         <input type="hidden" name="id" value={block.id} />
         <input type="hidden" name="returnTo" value="/blocks" />
-        <button type="submit" className="h-11 w-full text-[17px] text-[#ff3b30]">
+        <button type="submit" className="h-12 w-full text-[16px] font-medium text-danger">
           删除
         </button>
       </form>

@@ -60,11 +60,11 @@ export function EditOutingForm({
         <span className={labelClass}>地点</span>
         <input className={inputClass} name="place" maxLength={120} defaultValue={place} placeholder="可选" />
       </label>
-      <label className="flex items-center justify-between rounded-2xl bg-paper px-3 py-3 text-[15px]">
+      <label className="toggle-row">
         <span>全天</span>
         <input
           type="checkbox"
-          className="size-5 accent-[#34c759]"
+          className="size-5"
           checked={wholeDay}
           onChange={(event) => setWholeDay(event.target.checked)}
         />
@@ -123,7 +123,7 @@ export function EditOutingForm({
       </div>
       {invalid ? <p className="text-sm text-muted">结束时间要晚于开始时间。</p> : null}
       {state.error ? (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       ) : null}

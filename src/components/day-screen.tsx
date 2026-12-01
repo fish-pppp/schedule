@@ -102,7 +102,7 @@ export function DayScreen({
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div>
             <p className="text-[13px] font-medium text-muted">这一天</p>
-            <h2 id="day-chart-title" tabIndex={-1} className="text-[28px] font-semibold tracking-tight" style={{ outline: "none" }}>
+            <h2 id="day-chart-title" tabIndex={-1} className="page-title" style={{ outline: "none" }}>
               {formatDay(day)}
             </h2>
             <HolidayNote ymd={day} />
@@ -119,16 +119,17 @@ export function DayScreen({
       </div>
 
       <div className="mx-auto w-full max-w-5xl space-y-4 px-4 py-5">
-        <ul className="flex gap-3 overflow-x-auto text-[13px] text-muted" aria-label="成员">
+        <ul className="flex gap-1.5 overflow-x-auto text-[13px]" aria-label="成员">
           {members.map((member) => (
-            <li key={member.userId} className="inline-flex shrink-0 items-center gap-1.5">
+            <li key={member.userId} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-card px-2.5 py-1 shadow-[0_0_0_0.5px_rgba(26,25,22,0.05)]">
               <span className="inline-block size-2 rounded-full" style={{ backgroundColor: member.color }} aria-hidden="true" />
               <span className="text-ink">{member.name}</span>
-              {member.userId === viewerId ? <span>我</span> : null}
+              {member.userId === viewerId ? <span className="text-muted">我</span> : null}
             </li>
           ))}
         </ul>
-        <div className="rounded-2xl bg-card p-3">
+        {columns.length === 0 ? <p className="text-sm text-muted">这一天都空闲</p> : null}
+        <div className="surface p-3">
           <div className="flex">
             <div className="relative w-14 shrink-0 text-[11px] tabular-nums text-muted" style={{ height: trackHeight }} aria-hidden="true">
               {HOURS.map((hour) => (
@@ -148,9 +149,6 @@ export function DayScreen({
               className="day-timetable relative min-w-0 flex-1"
               style={{ height: trackHeight, ["--hour" as string]: `${HOUR_PX}px` }}
             >
-              {columns.length === 0 ? (
-                <p className="absolute inset-0 grid place-items-center text-sm text-muted">这一天都空闲</p>
-              ) : null}
               {columns.map((column) => {
                 const px = (column.endRatio - column.startRatio) * trackHeight;
                 return (

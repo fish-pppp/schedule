@@ -20,9 +20,9 @@ async function AccountContent() {
 
   return (
     <main id="main" className="mx-auto max-w-lg">
-      <h1 className="px-1 text-[34px] leading-tight font-semibold tracking-tight">我的</h1>
-      <p className="mt-1 px-1 text-[15px] text-muted">{user.email}</p>
-      <div className="inset-group mt-6 px-4 py-4">
+      <h1 className="page-title">我的</h1>
+      <p className="mt-1 px-0.5 text-[15px] text-muted">{user.email}</p>
+      <div className="inset-group mt-5 px-4 py-4">
         <DisplayNameForm name={user.name} />
       </div>
       <div className="inset-group mt-8">

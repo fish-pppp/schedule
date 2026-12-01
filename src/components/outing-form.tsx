@@ -136,9 +136,9 @@ export function OutingForm({
       {selected.length === 0 ? <p className="text-sm text-muted">先勾选一起去的人。</p> : null}
       {invalid ? <p className="text-sm text-muted">结束时间要晚于开始时间。</p> : null}
       {checking && !preview ? <p className="text-sm text-muted">正在看大家的空闲…</p> : null}
-      {preview && "error" in preview ? <p className="text-sm text-accent">{preview.error}</p> : null}
+      {preview && "error" in preview ? <p className="text-sm text-danger">{preview.error}</p> : null}
       {state.error ? (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       ) : null}

@@ -9,16 +9,16 @@ export function AgendaList({ days }: { days: AgendaDay[] }) {
     <div className="space-y-8">
       {days.map((day) => (
         <section key={day.ymd} aria-labelledby={`day-${day.ymd}`}>
-          <div className="mb-2 flex items-end justify-between gap-3 px-1">
+          <div className="mb-2 flex items-end justify-between gap-3 px-0.5">
             <div className="min-w-0">
-              <h2 id={`day-${day.ymd}`} className="text-[22px] font-semibold tracking-tight">
+              <h2 id={`day-${day.ymd}`} className="text-[17px] font-semibold tracking-tight">
                 {day.title}
               </h2>
               {day.subtitle ? <p className="text-[13px] text-muted">{day.subtitle}</p> : null}
               <HolidayNote ymd={day.ymd} />
             </div>
-            <Link href={`/plan?date=${day.ymd}`} className="mb-0.5 shrink-0 text-[17px] text-accent">
-              约
+            <Link href={`/plan?date=${day.ymd}`} className="mb-0.5 shrink-0 text-[14px] font-medium text-accent">
+              约一下
             </Link>
           </div>
           {day.mine.length > 0 ? (
@@ -28,7 +28,7 @@ export function AgendaList({ days }: { days: AgendaDay[] }) {
                   <Link href={item.href} className="inset-row">
                     {index > 0 ? <span className="inset-line is-flush" aria-hidden="true" /> : null}
                     <span
-                      className="size-2.5 shrink-0 rounded-[4px]"
+                      className="h-8 w-1 shrink-0 rounded-full"
                       style={{ backgroundColor: item.color }}
                       aria-hidden="true"
                     />
@@ -46,7 +46,7 @@ export function AgendaList({ days }: { days: AgendaDay[] }) {
           ) : null}
           {day.others.length > 0 ? (
             <div className={day.mine.length > 0 ? "mt-3" : undefined}>
-              <p className="mb-2 px-1 text-[13px] text-muted">别人</p>
+              <p className="section-label">别人</p>
               <ul className="inset-group">
                 {day.others.map((item, index) => (
                   <li key={item.key}>

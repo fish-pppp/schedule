@@ -25,10 +25,12 @@ export function AgendaMonth({
   for (let index = 0; index < grid.length; index += 7) weeks.push(grid.slice(index, index + 7));
 
   return (
-    <section className="overflow-hidden rounded-2xl bg-card" aria-label="月历">
-      <div className="grid grid-cols-7 border-b border-line px-1 py-1 text-center text-[11px] font-medium text-muted">
-        {WEEKDAYS.map((label) => (
-          <div key={label}>{label}</div>
+    <section className="surface overflow-hidden" aria-label="月历">
+      <div className="grid grid-cols-7 border-b border-line px-1 py-2 text-center text-[12px] font-medium text-muted">
+        {WEEKDAYS.map((label, index) => (
+          <div key={label} className={index >= 5 ? "text-danger" : undefined}>
+            {label}
+          </div>
         ))}
       </div>
       {weeks.map((week) => (
@@ -79,16 +81,24 @@ function DayCell({
   return (
     <Link
       href={`/?view=calendar&month=${month}&day=${day}`}
-      className={`flex min-h-[4.6rem] flex-col border-b border-r border-line/80 p-0.5 ${
-        selected ? "bg-[#e8f2ff]" : inMonth ? "bg-card" : "bg-[#f6f6f8]"
+      className={`flex min-h-[4.75rem] flex-col border-b border-r border-line/80 p-0.5 ${
+        selected ? "bg-soft shadow-[inset_0_0_0_2px_var(--color-accent)]" : inMonth ? "bg-card" : "bg-paper"
       }`}
       aria-current={selected ? "date" : undefined}
       aria-label={labelFor(day, mine, others)}
     >
       <span className="mb-0.5 flex w-full shrink-0 flex-col items-center">
         <span
-          className={`inline-grid size-5 place-items-center rounded-full text-[12px] font-medium ${
-            day === today ? "bg-accent text-white" : inMonth ? (rest ? "text-[#ff3b30]" : "text-ink") : "text-[#c7c7cc]"
+          className={`inline-grid size-6 place-items-center rounded-full text-[13px] font-medium ${
+            day === today
+              ? "bg-accent text-white"
+              : selected
+                ? "text-accent"
+                : inMonth
+                  ? rest
+                    ? "text-danger"
+                    : "text-ink"
+                  : "text-faint"
           }`}
         >
           {Number(day.slice(8, 10))}
@@ -102,12 +112,9 @@ function DayCell({
               {line.text}
             </span>
           ) : (
-            <span
-              key={line.key}
-              className="truncate rounded-[3px] px-0.5 text-[10px] leading-[14px] text-white"
-              style={{ backgroundColor: line.color }}
-            >
-              {line.text}
+            <span key={line.key} className="flex min-w-0 items-center gap-0.5 px-0.5">
+              <span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: line.color }} aria-hidden="true" />
+              <span className={`truncate text-[10px] leading-[14px] ${inMonth ? "text-ink" : "text-faint"}`}>{line.text}</span>
             </span>
           ),
         )}

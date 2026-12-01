@@ -175,7 +175,7 @@ export function buildAgenda(input: {
         when: formatSlot(outing.startAt, outing.endAt, ymd),
         meta: group ? (rsvp.status === "maybe" ? `${group.name} · 可能` : group.name) : "行程",
         place: outing.place,
-        color: group?.color ?? "#007aff",
+        color: group?.color ?? "#1b7a45",
         href: `/groups/${outing.groupId}/outings`,
         at: outing.startAt.getTime(),
       });

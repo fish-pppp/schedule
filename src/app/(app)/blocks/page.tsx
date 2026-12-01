@@ -27,14 +27,19 @@ async function BlocksContent({ searchParams }: { searchParams: Promise<{ returnT
 
   return (
     <main id="main" className="mx-auto max-w-lg">
-      <div className="mb-5 flex items-end justify-between gap-3 px-1">
-        <h1 className="text-[34px] leading-tight font-semibold tracking-tight">占用</h1>
-        <Link href={addHref} className="mb-1 text-[17px] text-accent">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h1 className="page-title">占用</h1>
+        <Link href={addHref} className="action-pill">
           添加
         </Link>
       </div>
       {blocks.length === 0 ? (
-        <p className="px-1 text-[15px] text-muted">还没有占用。</p>
+        <p className="quiet-note">
+          还没有占用。{" "}
+          <Link href={addHref} className="font-medium text-accent">
+            记一段
+          </Link>
+        </p>
       ) : (
         <ul className="inset-group">
           {blocks.map((block, index) => (

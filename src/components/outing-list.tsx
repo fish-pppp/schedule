@@ -26,7 +26,7 @@ export function OutingList({
 }) {
   return (
     <>
-      {outings.length === 0 ? <p className="px-1 text-[15px] text-muted">还没有行程。</p> : null}
+      {outings.length === 0 ? <p className="quiet-note">还没有行程。</p> : null}
       {outings.length > 0 ? (
         <ul className="inset-group">
           {outings.map((plan) => {
@@ -45,15 +45,13 @@ export function OutingList({
                 {summary ? <p className="mt-1 text-[13px] text-ink">{summary}</p> : null}
                 <form action={setRsvp} className="mt-3">
                   <input type="hidden" name="outingId" value={plan.id} />
-                  <div className="grid grid-cols-3 rounded-[9px] bg-[#e5e5ea] p-0.5">
+                  <div className="choice">
                     {CHOICES.map(([value, label]) => {
                       const on = mine?.status === value;
                       return (
                         <button
                           key={value}
-                          className={`h-8 rounded-[7px] text-[13px] font-medium ${
-                            on ? "bg-white text-ink shadow-[0_1px_2px_rgba(0,0,0,0.12)]" : "text-[#3a3a3c]"
-                          }`}
+                          className={on ? "is-on" : undefined}
                           name="status"
                           value={value}
                           type="submit"
@@ -68,7 +66,7 @@ export function OutingList({
                 {canDelete ? (
                   <div className="mt-3 flex items-center justify-between gap-3">
                     <details className="min-w-0 flex-1">
-                      <summary className="cursor-pointer text-[15px] text-accent">修改</summary>
+                      <summary className="cursor-pointer text-[15px] font-medium text-accent">修改</summary>
                       <div className="mt-3">
                         <EditOutingForm
                           outingId={plan.id}
@@ -86,7 +84,7 @@ export function OutingList({
                     </details>
                     <form action={deleteOuting}>
                       <input type="hidden" name="outingId" value={plan.id} />
-                      <button type="submit" className="text-[15px] text-[#ff3b30]">
+                      <button type="submit" className="text-[15px] font-medium text-danger">
                         删除
                       </button>
                     </form>

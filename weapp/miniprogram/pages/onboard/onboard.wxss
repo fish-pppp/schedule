@@ -13,3 +13,7 @@
 .legacy .link {
   margin-left: 6px;
 }
+
+.legacy .link {
+  font-size: 15px;
+}

@@ -67,7 +67,7 @@
 }
 
 .cell-hover {
-  background: #f0f0f4;
+  background: var(--press);
 }
 
 .mark {
@@ -94,7 +94,7 @@
 }
 
 .mark-label.faded {
-  color: #c7c7cc;
+  color: var(--faint);
 }
 
 .outings-row {

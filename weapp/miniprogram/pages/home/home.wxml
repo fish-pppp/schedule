@@ -2,11 +2,11 @@
   <view class="section">
     <view class="section-head">
       <view class="row-main">
-        <view class="title">{{day.title}}</view>
+        <view class="day-title">{{day.title}}</view>
         <view wx:if="{{day.subtitle}}" class="small muted">{{day.subtitle}}</view>
         <view wx:if="{{day.holidayPhrase}}" class="holiday-note {{day.holidayOff ? 'off' : ''}}">{{day.holidayPhrase}}</view>
       </view>
-      <text class="link" data-ymd="{{day.ymd}}" bindtap="planDay">约</text>
+      <text class="link-sm" data-ymd="{{day.ymd}}" bindtap="planDay">约一下</text>
     </view>
     <view wx:if="{{day.mine.length > 0}}" class="group">
       <view
@@ -52,9 +52,16 @@
     <text class="title-large">日程</text>
     <view class="head-links">
       <text class="link" bindtap="goBlocks">占用</text>
-      <text class="link" bindtap="planDay">约一下</text>
       <text class="link" bindtap="goAccount">我的</text>
+      <view class="pill" hover-class="pill-hover" bindtap="planDay">约一下</view>
     </view>
+  </view>
+
+  <view wx:if="{{guest}}" class="welcome">
+    <view class="welcome-title">欢迎来到搭子日程</view>
+    <view class="welcome-text">和朋友组成搭子组，各自记下被占用的时间，再在组里约行程。其他组只会看到你「忙碌」，看不到具体安排。</view>
+    <view class="welcome-text">先随便看看；要建组、记占用或约行程时，再起个昵称就行。</view>
+    <button class="btn welcome-btn" bindtap="start">开始使用</button>
   </view>
 
   <view class="toolbar">
@@ -101,7 +108,7 @@
     <view wx:elif="{{emptyHeading}}" class="selected-day section">
       <view class="section-head">
         <view>
-          <view class="title">{{emptyHeading.title}}</view>
+          <view class="day-title">{{emptyHeading.title}}</view>
           <view wx:if="{{emptyHeading.subtitle}}" class="small muted">{{emptyHeading.subtitle}}</view>
           <view wx:if="{{emptyHeading.holidayPhrase}}" class="holiday-note {{emptyHeading.holidayOff ? 'off' : ''}}">{{emptyHeading.holidayPhrase}}</view>
         </view>

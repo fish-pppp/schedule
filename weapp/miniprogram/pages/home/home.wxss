@@ -3,8 +3,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
-  padding: 0 4px;
+  margin-bottom: 18px;
+  padding: 0 2px;
 }
 
 .toggle {
@@ -14,16 +14,21 @@
 .month-nav {
   display: flex;
   align-items: center;
-  font-size: 17px;
+  padding: 0 2px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  font-size: 14px;
   font-weight: 600;
 }
 
 .nav-arrow {
   width: 32px;
   text-align: center;
+  height: 32px;
+  line-height: 30px;
   color: var(--accent);
-  font-size: 24px;
-  line-height: 1;
+  font-size: 20px;
 }
 
 .back-month {
@@ -40,5 +45,31 @@
 }
 
 .others-label {
-  margin: 0 4px 8px;
+  margin: 0 3px 8px;
+  font-weight: 500;
+}
+
+.welcome {
+  background: var(--card);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  padding: 18px 16px 16px;
+  margin: 0 0 20px;
+}
+
+.welcome-title {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.welcome-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.welcome-btn {
+  margin-top: 10px;
 }

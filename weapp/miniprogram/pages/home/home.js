@@ -33,6 +33,7 @@ function calendarWeeks(month, today, grid, days, selected) {
 Page({
   data: {
     loaded: false,
+    guest: false,
     calendar: false,
     today: "",
     month: "",
@@ -62,6 +63,7 @@ Page({
       .call("agenda", params)
       .then((result) => {
         this.agenda = result;
+        if (Boolean(result.guest) !== this.data.guest) this.setData({ guest: Boolean(result.guest) });
         if (calendar) this.renderCalendar(result);
         else this.setData({ loaded: true, today: result.today, days: decorateDays(result.days) });
       })
@@ -130,6 +132,10 @@ Page({
 
   goBlocks() {
     wx.navigateTo({ url: "/pages/blocks/blocks" });
+  },
+
+  start() {
+    api.goOnboard();
   },
 
   goAccount() {

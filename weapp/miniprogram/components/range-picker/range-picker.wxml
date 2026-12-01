@@ -1,7 +1,7 @@
 <view class="group">
   <view class="row">
     <text class="row-main rp-text">全天</text>
-    <switch checked="{{allDay}}" color="#34c759" bindchange="onAllDay" />
+    <switch checked="{{allDay}}" color="#1b7a45" bindchange="onAllDay" />
   </view>
   <view class="row">
     <text class="row-main rp-text">开始</text>

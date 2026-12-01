@@ -6,7 +6,7 @@ Page({
   onLoad() {
     api.call("me").then(({ user }) => {
       if (!user) {
-        wx.reLaunch({ url: "/pages/onboard/onboard" });
+        wx.redirectTo({ url: "/pages/onboard/onboard?next=%2Fpages%2Fhome%2Fhome" });
         return;
       }
       this.setData({ name: user.name, saved: user.name, linked: Boolean(user.web) });

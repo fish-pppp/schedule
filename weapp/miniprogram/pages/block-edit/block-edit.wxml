@@ -18,7 +18,7 @@
           <view class="row-title">只显示忙碌</view>
           <view class="row-sub">打开后，同组的人只看到你忙碌，看不到标题</view>
         </view>
-        <switch checked="{{hideTitle}}" color="#34c759" bindchange="onHide" />
+        <switch checked="{{hideTitle}}" color="#1b7a45" bindchange="onHide" />
       </view>
     </view>
   </view>

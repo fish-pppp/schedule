@@ -1,4 +1,5 @@
-// 调用云函数 api。出错时弹出提示并抛出异常；没设置昵称时跳到设置页，设置完再回来。
+// 调用云函数 api。出错时弹出提示并抛出异常。
+// 没设昵称时，浏览类接口返回空结果（guest: true）；只有用户要操作（建组、加占用等）时才跳到设置昵称页，设置完再回来。
 
 function currentUrl() {
   const pages = getCurrentPages();
@@ -16,12 +17,13 @@ function goOnboard() {
   if (redirecting) return;
   redirecting = true;
   const next = encodeURIComponent(currentUrl());
-  wx.reLaunch({
-    url: `/pages/onboard/onboard?next=${next}`,
-    complete: () => {
-      redirecting = false;
-    },
-  });
+  const url = `/pages/onboard/onboard?next=${next}`;
+  const done = () => {
+    redirecting = false;
+  };
+  // 用 navigateTo，用户不想设置可以点返回继续浏览。页面栈满了才用 redirectTo。
+  if (getCurrentPages().length < 9) wx.navigateTo({ url, complete: done });
+  else wx.redirectTo({ url, complete: done });
 }
 
 /**
@@ -75,7 +77,7 @@ function confirm(title, content, confirmText, danger) {
       title,
       content: content || "",
       confirmText: confirmText || "确定",
-      confirmColor: danger ? "#ff3b30" : "#007aff",
+      confirmColor: danger ? "#c6453c" : "#1b7a45",
       success: (res) => resolve(Boolean(res.confirm)),
       fail: () => resolve(false),
     });
@@ -91,4 +93,4 @@ function open(url) {
   else wx.navigateTo({ url });
 }
 
-module.exports = { call, refreshInboxBadge, confirm, open, TAB_PAGES };
+module.exports = { call, refreshInboxBadge, confirm, open, goOnboard, TAB_PAGES };

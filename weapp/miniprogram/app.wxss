@@ -1,60 +1,95 @@
-/* 延续网站的 iOS 风格：浅灰底、白色圆角分组、蓝色强调色。 */
+/* 和网站新版一致：暖纸底色、一个绿色强调色、安静的标题、白色圆角卡片分组。 */
 page {
-  --paper: #f2f2f7;
-  --ink: #1c1c1e;
+  --paper: #f4f3ef;
+  --ink: #1a1916;
   --card: #ffffff;
-  --line: #e5e5ea;
-  --muted: #8e8e93;
-  --accent: #007aff;
-  --danger: #ff3b30;
+  --line: #e6e2d8;
+  --muted: #6e6a62;
+  --faint: #b7b2a6;
+  --accent: #1b7a45;
+  --soft: #e7f4ec;
+  --maybe: #b57812;
+  --danger: #c6453c;
+  --track: #e8e4da;
+  --press: #f7f6f2;
+  --shadow: 0 1px 2px rgba(26, 25, 22, 0.04), 0 0 0 0.5px rgba(26, 25, 22, 0.06);
   background: var(--paper);
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   font-size: 15px;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .page {
-  padding: 8px 16px 40px;
+  padding: 12px 16px 48px;
   box-sizing: border-box;
 }
 
+/* 页头：标题 + 右侧操作 */
 .head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
-  padding: 0 4px;
+  margin-bottom: 18px;
+  padding: 0 2px;
 }
 
 .title-large {
-  font-size: 32px;
+  font-size: 24px;
   font-weight: 600;
-  letter-spacing: -0.5px;
-  line-height: 1.2;
+  letter-spacing: -0.4px;
+  line-height: 1.25;
 }
 
 .title {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.3px;
+  line-height: 1.3;
+}
+
+/* 列表里每一天的标题 */
+.day-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
 }
 
 .head-links {
   display: flex;
-  gap: 16px;
-  margin-bottom: 4px;
+  align-items: center;
+  gap: 14px;
 }
 
 .link {
   color: var(--accent);
-  font-size: 17px;
+  font-size: 15px;
+  font-weight: 500;
 }
 
 .link-sm {
   color: var(--accent);
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* 主要操作：绿色胶囊 */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.pill-hover {
+  opacity: 0.82;
 }
 
 .danger {
@@ -72,25 +107,32 @@ page {
 .hint {
   color: var(--muted);
   font-size: 13px;
-  padding: 0 4px;
-  margin-top: 8px;
+  line-height: 1.6;
+  padding: 0 2px;
+  margin-top: 10px;
 }
 
+/* 空状态：安静的白色卡片 */
 .empty {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
   color: var(--muted);
   font-size: 15px;
-  padding: 0 4px;
+  line-height: 1.6;
 }
 
 .section-label {
   color: var(--muted);
   font-size: 13px;
-  padding: 0 16px;
+  font-weight: 500;
+  padding: 0 3px;
   margin: 24px 0 8px;
 }
 
 .section {
-  margin-bottom: 28px;
+  margin-bottom: 30px;
 }
 
 .section-head {
@@ -99,14 +141,15 @@ page {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 8px;
-  padding: 0 4px;
+  padding: 0 2px;
 }
 
-/* 白色分组列表 */
+/* 白色卡片分组 */
 .group {
   background: var(--card);
-  border-radius: 12px;
+  border-radius: 16px;
   overflow: hidden;
+  box-shadow: var(--shadow);
 }
 
 .row {
@@ -114,8 +157,8 @@ page {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 52px;
-  padding: 10px 16px;
+  min-height: 56px;
+  padding: 11px 15px;
   box-sizing: border-box;
   background: var(--card);
 }
@@ -126,14 +169,13 @@ page {
   position: absolute;
   top: 0;
   right: 0;
-  left: 16px;
+  left: 15px;
   height: 1px;
-  transform: scaleY(0.5);
-  background: rgba(60, 60, 67, 0.29);
+  background: var(--line);
 }
 
 .row-hover {
-  background: #e5e5ea;
+  background: var(--press);
 }
 
 .row-main {
@@ -142,7 +184,7 @@ page {
 }
 
 .row-title {
-  font-size: 17px;
+  font-size: 16px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -159,19 +201,20 @@ page {
 
 .row-value {
   color: var(--muted);
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .chevron {
-  color: #c7c7cc;
+  color: var(--faint);
   font-size: 20px;
   line-height: 1;
 }
 
+/* 颜色标记：竖条 */
 .swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
+  width: 4px;
+  height: 30px;
+  border-radius: 999px;
   flex-shrink: 0;
 }
 
@@ -185,12 +228,12 @@ page {
 
 .block {
   position: relative;
-  padding: 14px 16px 16px;
+  padding: 15px 16px 16px;
   background: var(--card);
 }
 
 .block-title {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -204,21 +247,26 @@ page {
   color: var(--muted);
   font-size: 13px;
   font-weight: 500;
-  margin: 0 4px 6px;
+  margin: 0 2px 6px;
 }
 
 .input {
   height: 44px;
   padding: 0 12px;
-  border-radius: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
   background: var(--card);
-  font-size: 17px;
+  font-size: 16px;
+}
+
+.input-placeholder {
+  color: var(--faint);
 }
 
 .error {
   color: var(--danger);
   font-size: 14px;
-  margin: 8px 4px;
+  margin: 8px 2px;
 }
 
 /* 按钮：覆盖原生 button 样式 */
@@ -228,13 +276,13 @@ button.btn-secondary {
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 46px;
+  height: 44px;
   margin: 0;
   padding: 0 16px;
   border-radius: 12px;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 500;
-  line-height: 46px;
+  line-height: 44px;
 }
 
 button.btn {
@@ -243,13 +291,15 @@ button.btn {
 }
 
 button.btn[disabled] {
-  background: #a3c9ff !important;
+  background: var(--accent) !important;
   color: #fff !important;
+  opacity: 0.4;
 }
 
 button.btn-secondary {
-  background: #e5e5ea;
+  background: var(--card);
   color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 button.btn::after,
@@ -281,38 +331,39 @@ button.plain {
 /* 分段控件 */
 .segmented {
   display: flex;
-  padding: 2px;
-  border-radius: 9px;
-  background: #e5e5ea;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--track);
 }
 
 .segment {
   flex: 1;
-  height: 30px;
-  line-height: 30px;
-  border-radius: 7px;
+  height: 28px;
+  line-height: 28px;
+  border-radius: 9px;
   text-align: center;
   font-size: 13px;
   font-weight: 500;
-  color: #3a3a3c;
+  color: var(--muted);
 }
 
 .segment.on {
   background: #fff;
   color: var(--ink);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 2px rgba(26, 25, 22, 0.08);
 }
 
 /* 月历 */
 .calendar {
   background: var(--card);
-  border-radius: 16px;
+  border-radius: 20px;
   overflow: hidden;
+  box-shadow: var(--shadow);
 }
 
 .weekdays {
   display: flex;
-  padding: 4px;
+  padding: 6px 4px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 11px;
@@ -332,19 +383,23 @@ button.plain {
   flex: 1;
   width: 0;
   min-height: 72px;
-  padding: 2px;
+  padding: 3px 2px;
   box-sizing: border-box;
-  border-right: 1px solid rgba(229, 229, 234, 0.8);
-  border-bottom: 1px solid rgba(229, 229, 234, 0.8);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   overflow: hidden;
 }
 
+.week .cell:last-child {
+  border-right: none;
+}
+
 .cell.out {
-  background: #f6f6f8;
+  background: var(--press);
 }
 
 .cell.selected {
-  background: #e8f2ff;
+  background: var(--soft);
 }
 
 .cell-num-wrap {
@@ -355,9 +410,9 @@ button.plain {
 }
 
 .cell-num {
-  width: 20px;
-  height: 20px;
-  line-height: 20px;
+  width: 22px;
+  height: 22px;
+  line-height: 22px;
   border-radius: 50%;
   text-align: center;
   font-size: 12px;
@@ -375,7 +430,7 @@ button.plain {
 
 .cell-num.faded,
 .cell-text.faded {
-  color: #c7c7cc;
+  color: var(--faint);
 }
 
 .cell-holiday {
@@ -394,11 +449,11 @@ button.plain {
 
 .cell-chip {
   margin-top: 2px;
-  padding: 0 2px;
-  border-radius: 3px;
+  padding: 0 3px;
+  border-radius: 4px;
   color: #fff;
   font-size: 10px;
-  line-height: 14px;
+  line-height: 15px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

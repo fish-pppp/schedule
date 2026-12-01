@@ -71,7 +71,7 @@
   min-width: 0;
   overflow: hidden;
   border-radius: 10px;
-  background: #f2f2f7;
+  background: var(--press);
 }
 
 .hour-line {
@@ -141,6 +141,6 @@
   right: 0;
   bottom: 0;
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-  background: rgba(242, 242, 247, 0.94);
+  background: rgba(244, 243, 239, 0.94);
   border-top: 1px solid var(--line);
 }

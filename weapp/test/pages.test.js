@@ -38,8 +38,14 @@ global.wx = {
   setNavigationBarTitle() {},
   stopPullDownRefresh() {},
   pageScrollTo() {},
-  navigateTo: ({ url }) => nav.push(["navigateTo", url]),
-  redirectTo: ({ url }) => nav.push(["redirectTo", url]),
+  navigateTo: ({ url, complete }) => {
+    nav.push(["navigateTo", url]);
+    if (complete) complete();
+  },
+  redirectTo: ({ url, complete }) => {
+    nav.push(["redirectTo", url]);
+    if (complete) complete();
+  },
   switchTab: ({ url }) => nav.push(["switchTab", url]),
   reLaunch: ({ url, complete }) => {
     nav.push(["reLaunch", url]);
@@ -102,10 +108,23 @@ test("pages run end to end against the cloud function", async (t) => {
   let groupId;
   let code;
 
-  await t.test("home sends a new user to onboarding, onboarding registers", async () => {
+  await t.test("a new user can browse first, then sets a name only when starting", async () => {
     openid = "o1";
-    await open("pages/home/home");
-    assert.equal(lastNav()[0], "reLaunch");
+    const navsBefore = nav.length;
+    const home = await open("pages/home/home");
+    // 审核要求：先浏览，不能一进来就要求设置昵称。
+    assert.equal(nav.length, navsBefore, "home must not redirect a new user");
+    assert.equal(home.data.guest, true);
+    assert.deepEqual(home.data.days, []);
+    const groups = await open("pages/groups/groups");
+    assert.deepEqual(groups.data.groups, []);
+    assert.equal(nav.length, navsBefore, "groups must not redirect a new user");
+    // 要操作时才去设置昵称，而且是 navigateTo，可以返回。
+    const newGroup = await open("pages/group-new/group-new");
+    newGroup.onInput({ detail: { value: "试试" } });
+    newGroup.save();
+    await wait(50);
+    assert.equal(lastNav()[0], "navigateTo");
     assert.match(lastNav()[1], /^\/pages\/onboard\/onboard\?next=/);
     const onboard = await open("pages/onboard/onboard", { next: encodeURIComponent("/pages/home/home") });
     onboard.save();

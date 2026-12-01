@@ -34,10 +34,20 @@ const slot = { startDate: day, startTime: "14:00", endDate: day, endTime: "16:00
 test("full flow", async (t) => {
   sdk.__reset();
 
-  await t.test("needs a profile before anything else", async () => {
+  await t.test("browsing works without a profile, actions need one", async () => {
     assert.deepEqual(await call("o1", "me"), { user: null });
-    const result = await call("o1", "agenda");
-    assert.equal(result.needProfile, true);
+    const agenda = await call("o1", "agenda");
+    assert.equal(agenda.guest, true);
+    assert.equal(agenda.needProfile, undefined);
+    assert.deepEqual(agenda.days, []);
+    assert.deepEqual((await call("o1", "listGroups")).groups, []);
+    assert.equal((await call("o1", "inviteCount")).count, 0);
+    assert.equal((await call("o1", "inbox")).guest, true);
+    assert.equal((await call("o1", "planTargets")).guest, true);
+    assert.equal((await call("o1", "createGroup", { name: "x" })).needProfile, true);
+    assert.equal((await call("o1", "listBlocks")).needProfile, true);
+    assert.equal(sdk.__dump("users").length, 0);
+    assert.equal(sdk.__dump("groups").length, 0);
   });
 
   await t.test("register and content check", async () => {

@@ -19,16 +19,16 @@
   ],
   "window": {
     "navigationBarTitleText": "搭子日程",
-    "navigationBarBackgroundColor": "#f2f2f7",
+    "navigationBarBackgroundColor": "#f4f3ef",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#f2f2f7",
+    "backgroundColor": "#f4f3ef",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "color": "#8e8e93",
-    "selectedColor": "#007aff",
-    "backgroundColor": "#f9f9f9",
-    "borderStyle": "black",
+    "color": "#6e6a62",
+    "selectedColor": "#1b7a45",
+    "backgroundColor": "#fbfaf7",
+    "borderStyle": "white",
     "list": [
       { "pagePath": "pages/home/home", "text": "日程" },
       { "pagePath": "pages/groups/groups", "text": "搭子组" },

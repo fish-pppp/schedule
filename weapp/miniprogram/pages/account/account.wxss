@@ -6,7 +6,7 @@
   padding: 10px 0;
   font-size: 14px;
   line-height: 1.6;
-  color: #3a3a3c;
+  color: var(--muted);
 }
 
 .rule + .rule {

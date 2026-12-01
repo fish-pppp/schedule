@@ -60,6 +60,11 @@ const AUTHED = {
   deleteOuting: a.deleteOuting,
 };
 
+// 没设昵称也能浏览的只读接口：用一个查不到任何数据的访客身份，返回空结果，并带上 guest: true。
+// 用户真正要建组、加占用、约行程时才要求设置昵称（审核要求先浏览、后登录）。
+const GUEST_OK = new Set(["agenda", "inviteCount", "inbox", "planTargets", "listGroups"]);
+const GUEST = { id: "__guest__", name: "", openid: "", guest: true };
+
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
   const input = event || {};
@@ -70,7 +75,10 @@ exports.main = async (event) => {
     const handler = AUTHED[action];
     if (!handler) return { error: `未知操作 ${action}` };
     const found = await first("users", { openid: OPENID });
-    if (!found) return { error: "先设置昵称", needProfile: true };
+    if (!found) {
+      if (GUEST_OK.has(action)) return { ...(await handler(GUEST, input)), guest: true };
+      return { error: "先设置昵称", needProfile: true };
+    }
     const user = { id: found._id, name: found.name, openid: OPENID };
     return await handler(user, input);
   } catch (error) {

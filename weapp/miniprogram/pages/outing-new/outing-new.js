@@ -1,7 +1,8 @@
-// 约一个行程：写标题、地点，选时间和一起去的人。改时间时会实时显示每个人有没有空。
+// 约一个行程：选做什么，选时间和一起去的人。改时间时会实时显示每个人有没有空。
 const api = require("../../utils/api.js");
 const view = require("../../utils/view.js");
 const time = require("../../lib/time.js");
+const { OUTING_TITLES } = require("../../lib/presets.js");
 
 const STATE_LABEL = { busy: "忙碌", maybe: "可能有空", free: "空闲" };
 
@@ -11,8 +12,8 @@ Page({
     groupName: "",
     friendName: "",
     pickerInit: null,
+    choices: OUTING_TITLES,
     title: "",
-    place: "",
     people: [],
     selectedCount: 0,
     invalid: false,
@@ -102,16 +103,12 @@ Page({
   },
 
   onTitle(event) {
-    this.setData({ title: event.detail.value, error: "" });
-  },
-
-  onPlace(event) {
-    this.setData({ place: event.detail.value });
+    this.setData({ title: event.currentTarget.dataset.value, error: "" });
   },
 
   submit() {
-    if (!this.data.title.trim()) {
-      this.setData({ error: "先写行程叫什么" });
+    if (!this.data.title) {
+      this.setData({ error: "先选去做什么" });
       return;
     }
     if (this.selected.size === 0) {
@@ -123,7 +120,6 @@ Page({
       {
         groupId: this.groupId,
         title: this.data.title,
-        place: this.data.place,
         participants: [...this.selected],
       },
       view.rangeInput(this.range),

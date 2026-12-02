@@ -4,7 +4,8 @@ const crypto = require("node:crypto");
 const { cloud, _, col, all, getDoc, first, add, put, patch, remove, removeWhere, updateWhere, membershipId, rsvpId } =
   require("./store.js");
 const q = require("./queries.js");
-const { groupColor, planLeave, requiredText, optionalText, isTextError } = require("./lib/misc.js");
+const { groupColor, planLeave, requiredText, isTextError } = require("./lib/misc.js");
+const { GROUP_NAMES, BLOCK_TITLES, OUTING_TITLES, pickPreset, uniqueName } = require("./lib/presets.js");
 const { parseRange } = require("./lib/time.js");
 
 const INVITE_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
@@ -26,7 +27,7 @@ function rangeFrom(input) {
 }
 
 /**
- * 微信内容安全检测。用户自己写的文字（昵称、组名、标题、地点）都过一遍，审核要求有这一步。
+ * 微信内容安全检测。用户唯一能自己写的文字是昵称，过一遍，审核要求有这一步。
  * 接口本身出错时放行并记日志，免得微信那边抖动导致整个功能用不了。
  */
 async function safeText(openid, texts) {
@@ -66,10 +67,9 @@ async function updateName(user, input) {
 // ---------- 搭子组 ----------
 
 async function createGroup(user, input) {
-  const name = requiredText(input.name, "先写一个组名", 40, "组名最多 40 个字");
-  if (isTextError(name)) return name;
-  const blocked = await safeText(user.openid, [name]);
-  if (blocked) return blocked;
+  const base = pickPreset(GROUP_NAMES, input.name, "先选一个组名");
+  if (isTextError(base)) return base;
+  const name = uniqueName(base, (await q.listGroups(user.id)).map((group) => group.name));
 
   const { total } = await col("memberships").where({ userId: user.id }).count();
   let inviteCode = createInviteCode();
@@ -132,31 +132,29 @@ async function leaveGroup(user, input) {
 
 async function renameGroup(user, input) {
   const groupId = String(input.groupId || "");
-  const name = requiredText(input.name, "先写一个组名", 40, "组名最多 40 个字");
-  if (isTextError(name)) return name;
   const access = await q.groupAccess(groupId, user.id);
   if (!access) return { error: "你不在这个组里" };
-  if (access.name === name) return { name };
-  const blocked = await safeText(user.openid, [name]);
-  if (blocked) return blocked;
+  const base = pickPreset(GROUP_NAMES, input.name, "先选一个组名", access.name);
+  if (isTextError(base)) return base;
+  if (access.name === base) return { name: base };
+  const others = (await q.listGroups(user.id)).filter((group) => group.id !== groupId).map((group) => group.name);
+  const name = uniqueName(base, others);
   await patch("groups", groupId, { name });
   return { name };
 }
 
 // ---------- 个人占用 ----------
 
-async function blockFields(user, input) {
-  const title = requiredText(input.title, "先写被什么事占用了", 80, "标题最多 80 个字");
+async function blockFields(input, keepTitle) {
+  const title = pickPreset(BLOCK_TITLES, input.title, "先选被什么事占用了", keepTitle);
   if (isTextError(title)) return title;
   const range = rangeFrom(input);
   if (range.error) return range;
-  const blocked = await safeText(user.openid, [title]);
-  if (blocked) return blocked;
   return { title, startAt: range.start, endAt: range.end, hideTitle: Boolean(input.hideTitle) };
 }
 
 async function createBlock(user, input) {
-  const fields = await blockFields(user, input);
+  const fields = await blockFields(input);
   if (fields.error) return fields;
   const id = await add("blocks", { ...fields, userId: user.id, createdAt: new Date() });
   return { id };
@@ -165,7 +163,7 @@ async function createBlock(user, input) {
 async function updateBlock(user, input) {
   const existing = await getDoc("blocks", String(input.id || ""));
   if (!existing || existing.userId !== user.id) return { error: "找不到这段占用" };
-  const fields = await blockFields(user, input);
+  const fields = await blockFields(input, existing.title);
   if (fields.error) return fields;
   await patch("blocks", existing._id, fields);
   return { id: existing._id };
@@ -188,14 +186,11 @@ async function checkAvailability(user, input) {
   return { people: await q.previewAvailability(user.id, groupId, range.start, range.end) };
 }
 
-async function outingText(user, input) {
-  const title = requiredText(input.title, "先写行程叫什么", 80, "标题最多 80 个字");
+/** 行程标题只能从预设里选；没有地点输入。改旧行程时保留原来的标题和地点。 */
+function outingText(input, existing) {
+  const title = pickPreset(OUTING_TITLES, input.title, "先选去做什么", existing ? existing.title : "");
   if (isTextError(title)) return title;
-  const place = optionalText(input.place, 120, "地点最多 120 个字");
-  if (isTextError(place)) return place;
-  const blocked = await safeText(user.openid, [title, place]);
-  if (blocked) return blocked;
-  return { title, place };
+  return { title, place: existing ? existing.place || null : null };
 }
 
 async function createOuting(user, input) {
@@ -211,7 +206,7 @@ async function createOuting(user, input) {
   const members = await q.listGroupMembers(groupId);
   const memberIds = new Set(members.map((member) => member.userId));
   if (requested.some((id) => !memberIds.has(id))) return { error: "有人不是这个搭子组的" };
-  const text = await outingText(user, input);
+  const text = outingText(input);
   if (text.error) return text;
 
   const now = new Date();
@@ -271,7 +266,7 @@ async function updateOuting(user, input) {
   if (access.role !== "owner" && outing.createdBy !== user.id) return { error: "只有发起人或组长能改这个行程" };
   const range = rangeFrom(input);
   if (range.error) return range;
-  const text = await outingText(user, input);
+  const text = outingText(input, outing);
   if (text.error) return text;
   await patch("outings", outing._id, { title: text.title, place: text.place, startAt: range.start, endAt: range.end });
   await updateWhere("rsvps", { outingId: outing._id }, { startAt: range.start, endAt: range.end });

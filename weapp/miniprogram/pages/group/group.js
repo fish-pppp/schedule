@@ -129,19 +129,8 @@ Page({
   },
 
   rename() {
-    const group = this.data.group;
-    wx.showModal({
-      title: "修改组名",
-      editable: true,
-      placeholderText: "组名",
-      content: group.name,
-      success: (res) => {
-        if (!res.confirm) return;
-        const name = (res.content || "").trim();
-        if (!name || name === group.name) return;
-        api.call("renameGroup", { groupId: this.groupId, name }).then(() => this.load());
-      },
-    });
+    const name = encodeURIComponent(this.data.group.name);
+    wx.navigateTo({ url: `/pages/group-new/group-new?groupId=${this.groupId}&name=${name}` });
   },
 
   leave() {

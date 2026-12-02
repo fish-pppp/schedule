@@ -66,18 +66,18 @@ test("full flow", async (t) => {
   let groupB;
   let ids;
   await t.test("create and join groups", async () => {
-    groupA = (await ok("o1", "createGroup", { name: "周末组" })).id;
+    groupA = (await ok("o1", "createGroup", { name: "饭搭子" })).id;
     const page = await ok("o1", "groupMonth", { groupId: groupA });
     const code = page.group.inviteCode;
     assert.equal(code.length, 8);
     const peek = await ok("o2", "peekInvite", { code });
-    assert.equal(peek.group.name, "周末组");
+    assert.equal(peek.group.name, "饭搭子");
     await ok("o2", "joinGroup", { code });
     await ok("o2", "joinGroup", { code }); // 重复加入没事
     const bad = await call("o2", "joinGroup", { code: "nope" });
     assert.equal(bad.error, "这个邀请链接失效了");
 
-    groupB = (await ok("o3", "createGroup", { name: "球队" })).id;
+    groupB = (await ok("o3", "createGroup", { name: "羽毛球搭子" })).id;
     const pageB = await ok("o3", "groupMonth", { groupId: groupB });
     await ok("o2", "joinGroup", { code: pageB.group.inviteCode });
 
@@ -85,8 +85,8 @@ test("full flow", async (t) => {
     assert.deepEqual(
       groups.groups.map((g) => [g.name, g.count, g.role]),
       [
-        ["周末组", 2, "member"],
-        ["球队", 2, "member"],
+        ["饭搭子", 2, "member"],
+        ["羽毛球搭子", 2, "member"],
       ],
     );
     const outsider = await call("o3", "groupMonth", { groupId: groupA });
@@ -124,8 +124,36 @@ test("full flow", async (t) => {
     await ok("o1", "deleteBlock", { id: secret.id }); // 别人删不掉
     assert.equal((await ok("o2", "listBlocks")).blocks.length, 2);
 
-    const tooLong = await call("o2", "createBlock", { title: "x", ...slot, endDate: addDays(day, 40) });
+    const tooLong = await call("o2", "createBlock", { title: "加班", ...slot, endDate: addDays(day, 40) });
     assert.equal(tooLong.error, "一次最长 31 天");
+  });
+
+  await t.test("only preset names and titles are accepted", async () => {
+    // 个人主体小程序不能有用户自行生成的文字，组名和标题只能从预设里选。
+    assert.equal((await call("o1", "createGroup", { name: "随便写的" })).error, "请从选项里选一个");
+    assert.equal((await call("o1", "createGroup", { name: "" })).error, "先选一个组名");
+    assert.equal((await call("o2", "createBlock", { title: "随便写的", ...slot })).error, "请从选项里选一个");
+    const badOuting = await call("o1", "createOuting", {
+      groupId: groupA,
+      title: "随便写的",
+      ...slot,
+      participants: [ids["小明"]],
+    });
+    assert.equal(badOuting.error, "请从选项里选一个");
+
+    // 同名组自动加编号。
+    const second = await ok("o1", "createGroup", { name: "饭搭子" });
+    const names = (await ok("o1", "listGroups")).groups.map((g) => g.name);
+    assert.deepEqual(names, ["饭搭子", "饭搭子 2"]);
+    await ok("o1", "leaveGroup", { groupId: second.id });
+
+    // 旧数据的标题不在预设里，只改时间时可以原样保留。
+    const legacy = await ok("o2", "createBlock", { title: "上班", ...slot, startTime: "06:00", endTime: "07:00" });
+    sdk.__dump("blocks").find((b) => b._id === legacy.id).title = "早起遛狗";
+    await ok("o2", "updateBlock", { id: legacy.id, title: "早起遛狗", ...slot, startTime: "06:30", endTime: "07:00" });
+    const changed = await call("o2", "updateBlock", { id: legacy.id, title: "随便写的", ...slot });
+    assert.equal(changed.error, "请从选项里选一个");
+    await ok("o2", "deleteBlock", { id: legacy.id });
   });
 
   let outingB;
@@ -133,17 +161,18 @@ test("full flow", async (t) => {
     const created = await ok("o3", "createOuting", {
       groupId: groupB,
       title: "打球",
-      place: "体育馆",
       ...slot,
       participants: [ids["小刚"], ids["小红"]],
     });
     outingB = created.id;
+    // 网站迁移过来的旧行程可能带地点；小程序里已经不能填地点了，这里模拟一条旧数据。
+    sdk.__dump("outings").find((o) => o._id === outingB).place = "体育馆";
     assert.equal(created.asksOthers, true);
 
     const inbox2 = await ok("o2", "inbox");
     assert.deepEqual(
       inbox2.received.map((p) => [p.title, p.creatorName, p.groupName]),
-      [["打球", "小刚", "球队"]],
+      [["打球", "小刚", "羽毛球搭子"]],
     );
     assert.equal((await ok("o2", "inviteCount")).count, 1);
     const inbox3 = await ok("o3", "inbox");
@@ -206,7 +235,7 @@ test("full flow", async (t) => {
     assert.equal(editable.canEdit, false);
 
     const later = { ...slot, startTime: "17:00", endTime: "18:00" };
-    await ok("o3", "updateOuting", { outingId: outingB, title: "打篮球", place: "", ...later });
+    await ok("o3", "updateOuting", { outingId: outingB, title: "运动", place: "别处", ...later });
     const rsvps = sdk.__dump("rsvps").filter((r) => r.outingId === outingB);
     assert.ok(rsvps.every((r) => new Date(r.startAt).toISOString().endsWith("09:00:00.000Z")));
 
@@ -229,8 +258,8 @@ test("full flow", async (t) => {
     await ok("o3", "answerInvite", { outingId: outingB, accept: true });
 
     const outings = await ok("o3", "groupOutings", { groupId: groupB });
-    assert.equal(outings.outings[0].title, "打篮球");
-    assert.equal(outings.outings[0].place, null);
+    assert.equal(outings.outings[0].title, "运动");
+    assert.equal(outings.outings[0].place, "体育馆", "旧地点保留，不能从小程序改");
   });
 
   await t.test("solo outing goes straight onto the calendar", async () => {
@@ -252,8 +281,8 @@ test("full flow", async (t) => {
     assert.deepEqual(
       targets.friends.map((f) => [f.name, f.groupNames.join("、")]),
       [
-        ["小刚", "球队"],
-        ["小明", "周末组"],
+        ["小刚", "羽毛球搭子"],
+        ["小明", "饭搭子"],
       ].sort((a, b) => a[0].localeCompare(b[0], "zh")),
     );
   });
@@ -278,8 +307,10 @@ test("full flow", async (t) => {
   });
 
   await t.test("rename and delete", async () => {
-    const renamed = await ok("o2", "renameGroup", { groupId: groupA, name: "新名字" });
-    assert.equal(renamed.name, "新名字");
+    const renamed = await ok("o2", "renameGroup", { groupId: groupA, name: "朋友" });
+    assert.equal(renamed.name, "朋友");
+    const free = await call("o2", "renameGroup", { groupId: groupA, name: "新名字" });
+    assert.equal(free.error, "请从选项里选一个");
     const outings = await ok("o2", "groupOutings", { groupId: groupA });
     const run = outings.outings.find((o) => o.title === "跑步");
     const denied = await call("o2", "deleteOuting", { outingId: run.id });

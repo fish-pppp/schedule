@@ -4,12 +4,17 @@
   </view>
 
   <view class="field">
-    <text class="label">行程</text>
-    <input class="input" value="{{title}}" maxlength="80" placeholder="周六打球" bindinput="onTitle" />
-  </view>
-  <view class="field">
-    <text class="label">地点</text>
-    <input class="input" value="{{place}}" maxlength="120" placeholder="可选" bindinput="onPlace" />
+    <text class="label">去做什么</text>
+    <view class="chips">
+      <view
+        wx:for="{{choices}}"
+        wx:key="*this"
+        class="chip {{item === title ? 'on' : ''}}"
+        hover-class="chip-hover"
+        data-value="{{item}}"
+        bindtap="onTitle"
+      >{{item}}</view>
+    </view>
   </view>
 
   <view class="field">

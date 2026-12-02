@@ -121,7 +121,7 @@ test("pages run end to end against the cloud function", async (t) => {
     assert.equal(nav.length, navsBefore, "groups must not redirect a new user");
     // 要操作时才去设置昵称，而且是 navigateTo，可以返回。
     const newGroup = await open("pages/group-new/group-new");
-    newGroup.onInput({ detail: { value: "试试" } });
+    newGroup.pick(tap({ value: "朋友" }));
     newGroup.save();
     await wait(50);
     assert.equal(lastNav()[0], "navigateTo");
@@ -137,14 +137,18 @@ test("pages run end to end against the cloud function", async (t) => {
 
   await t.test("create a group and share it", async () => {
     const page = await open("pages/group-new/group-new");
-    page.onInput({ detail: { value: "周末组" } });
+    // 组名只能点选预设，不能自己写。
+    assert.ok(page.data.choices.includes("饭搭子"));
+    page.save();
+    assert.equal(page.data.error, "先选一个组名");
+    page.pick(tap({ value: "饭搭子" }));
     page.save();
     await wait(700);
     const [kind, url] = lastNav();
     assert.equal(kind, "redirectTo");
     groupId = url.split("groupId=")[1];
     const group = await open("pages/group/group", { groupId });
-    assert.equal(group.data.group.name, "周末组");
+    assert.equal(group.data.group.name, "饭搭子");
     assert.ok(group.data.weeks.length >= 4);
     assert.equal(group.data.weeks[0].cells.length, 7);
     const share = group.onShareAppMessage();
@@ -155,7 +159,7 @@ test("pages run end to end against the cloud function", async (t) => {
   await t.test("a friend joins from the share card, setting a name on the way", async () => {
     openid = "o2";
     const join = await open("pages/join/join", { code });
-    assert.equal(join.data.group.name, "周末组");
+    assert.equal(join.data.group.name, "饭搭子");
     assert.equal(join.data.needName, true);
     join.onInput({ detail: { value: "小红" } });
     join.join();
@@ -168,7 +172,8 @@ test("pages run end to end against the cloud function", async (t) => {
   await t.test("friend adds a hidden block; it shows as busy for the other member", async () => {
     const edit = await open("pages/block-edit/block-edit", { date: day });
     assert.equal(edit.data.pickerInit.startDay, day);
-    edit.onTitle({ detail: { value: "看病" } });
+    assert.ok(edit.data.choices.includes("看病"));
+    edit.onTitle(tap({ value: "看病" }));
     edit.onHide({ detail: { value: true } });
     edit.save();
     await wait(700);
@@ -208,8 +213,9 @@ test("pages run end to end against the cloud function", async (t) => {
     await wait(400);
     const red = form.data.people.find((p) => p.name === "小红");
     assert.equal(red.state, "busy");
-    form.onTitle({ detail: { value: "吃饭" } });
-    form.onPlace({ detail: { value: "老地方" } });
+    form.submit();
+    assert.equal(form.data.error, "先选去做什么");
+    form.onTitle(tap({ value: "吃饭" }));
     form.submit();
     await wait(700);
     assert.deepEqual(lastNav(), ["switchTab", "/pages/inbox/inbox"]);
@@ -259,7 +265,7 @@ test("pages run end to end against the cloud function", async (t) => {
     const edit = await open("pages/outing-edit/outing-edit", { outingId: plan.id });
     assert.equal(edit.data.title, "吃饭");
     assert.equal(edit.data.pickerInit.startTime, "18:00");
-    edit.onTitle({ detail: { value: "吃火锅" } });
+    edit.onTitle(tap({ value: "聚会" }));
     edit.save();
     await wait(700);
     assert.equal(lastNav()[0], "navigateBack");
@@ -275,7 +281,7 @@ test("pages run end to end against the cloud function", async (t) => {
     // 小明是发起人，被重新邀请时出现在「我发出的」里，带同意按钮。
     const item = inbox.data.sections.find((s) => s.key === "sent").items[0];
     assert.equal(item.canAnswer, true);
-    assert.equal(item.title, "吃火锅");
+    assert.equal(item.title, "聚会");
     assert.match(item.line, /全天/);
   });
 
@@ -288,10 +294,19 @@ test("pages run end to end against the cloud function", async (t) => {
     assert.equal(account.data.saved, "明明");
 
     const group = await open("pages/group/group", { groupId });
-    modal = { confirm: true, content: "新组名" };
     group.rename();
+    const [kind, url] = lastNav();
+    assert.equal(kind, "navigateTo");
+    const params = Object.fromEntries(url.split("?")[1].split("&").map((kv) => kv.split("=")));
+    const rename = await open("pages/group-new/group-new", params);
+    assert.equal(rename.data.renaming, true);
+    assert.equal(rename.data.name, "饭搭子");
+    rename.pick(tap({ value: "同事" }));
+    rename.save();
     await wait();
-    assert.equal(group.data.group.name, "新组名");
+    assert.deepEqual(lastNav(), ["navigateBack"]);
+    await group.load();
+    assert.equal(group.data.group.name, "同事");
 
     group.leave();
     await wait(700);

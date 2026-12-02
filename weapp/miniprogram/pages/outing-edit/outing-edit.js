@@ -1,11 +1,12 @@
 // 两种用法：
-//   ?outingId=x            修改行程（发起人或组长），可以改标题、地点、时间
+//   ?outingId=x            修改行程（发起人或组长），可以改做什么、时间
 //   ?outingId=x&mode=revise 在收件箱里提议新时间：其他人要重新同意
 const api = require("../../utils/api.js");
 const view = require("../../utils/view.js");
+const { OUTING_TITLES, choicesWith } = require("../../lib/presets.js");
 
 Page({
-  data: { loaded: false, revise: false, title: "", place: "", pickerInit: null, invalid: false, saving: false, error: "" },
+  data: { loaded: false, revise: false, choices: OUTING_TITLES, title: "", pickerInit: null, invalid: false, saving: false, error: "" },
 
   onLoad(options) {
     this.outingId = options.outingId;
@@ -24,8 +25,8 @@ Page({
           loaded: true,
           revise,
           groupName: outing.groupName,
+          choices: choicesWith(OUTING_TITLES, outing.title),
           title: outing.title,
-          place: outing.place,
           pickerInit: this.range,
         });
       })
@@ -38,11 +39,7 @@ Page({
   },
 
   onTitle(event) {
-    this.setData({ title: event.detail.value, error: "" });
-  },
-
-  onPlace(event) {
-    this.setData({ place: event.detail.value });
+    this.setData({ title: event.currentTarget.dataset.value, error: "" });
   },
 
   save() {
@@ -50,7 +47,6 @@ Page({
     const input = Object.assign({ outingId: this.outingId }, view.rangeInput(this.range));
     if (!revise) {
       input.title = this.data.title;
-      input.place = this.data.place;
     }
     this.setData({ saving: true, error: "" });
     api

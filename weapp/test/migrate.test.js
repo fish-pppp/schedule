@@ -161,13 +161,13 @@ test("import and link", async (t) => {
 
   await t.test("a mini program account merges into the old one", async () => {
     await ok("ow2", "register", { name: "李新号" });
-    const { id: newGroup } = await ok("ow2", "createGroup", { name: "新组" });
+    const { id: newGroup } = await ok("ow2", "createGroup", { name: "饭搭子" });
     await ok("ow2", "createBlock", { title: "上课", hideTitle: false, startDate: day, startTime: "08:00", endDate: day, endTime: "10:00" });
     const linked = await ok("ow2", "linkWebAccount", { email: "li@example.com", password: PASSWORD });
     assert.equal(linked.merged, true);
     assert.equal(linked.user.id, "wu2");
     const groups = (await ok("ow2", "listGroups")).groups.map((g) => g.name).sort();
-    assert.deepEqual(groups, ["新组", "羽毛球"].sort());
+    assert.deepEqual(groups, ["饭搭子", "羽毛球"].sort());
     const blocks = (await ok("ow2", "listBlocks")).blocks.map((b) => b.title);
     assert.deepEqual(blocks, ["上课"]);
     assert.equal(sdk.__dump("users").filter((u) => u.openid === "ow2").length, 1);

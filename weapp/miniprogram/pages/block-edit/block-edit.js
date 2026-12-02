@@ -2,9 +2,10 @@
 const api = require("../../utils/api.js");
 const view = require("../../utils/view.js");
 const time = require("../../lib/time.js");
+const { BLOCK_TITLES, choicesWith } = require("../../lib/presets.js");
 
 Page({
-  data: { loaded: false, editing: false, title: "", hideTitle: false, pickerInit: null, invalid: false, saving: false, error: "" },
+  data: { loaded: false, editing: false, choices: BLOCK_TITLES, title: "", hideTitle: false, pickerInit: null, invalid: false, saving: false, error: "" },
 
   onLoad(options) {
     this.id = options.id || "";
@@ -19,13 +20,13 @@ Page({
       .call("getBlock", { id: this.id })
       .then((block) => {
         this.range = view.pickerValue(block.startAt, block.endAt);
-        this.setData({ loaded: true, editing: true, title: block.title, hideTitle: block.hideTitle, pickerInit: this.range });
+        this.setData({ loaded: true, editing: true, choices: choicesWith(BLOCK_TITLES, block.title), title: block.title, hideTitle: block.hideTitle, pickerInit: this.range });
       })
       .catch(() => this.setData({ loaded: true }));
   },
 
   onTitle(event) {
-    this.setData({ title: event.detail.value, error: "" });
+    this.setData({ title: event.currentTarget.dataset.value, error: "" });
   },
 
   onHide(event) {
@@ -38,8 +39,8 @@ Page({
   },
 
   save() {
-    if (!this.data.title.trim()) {
-      this.setData({ error: "先写被什么事占用了" });
+    if (!this.data.title) {
+      this.setData({ error: "先选被什么事占用了" });
       return;
     }
     const input = Object.assign({ title: this.data.title, hideTitle: this.data.hideTitle }, view.rangeInput(this.range));

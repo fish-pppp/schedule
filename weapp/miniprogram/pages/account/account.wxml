@@ -14,9 +14,9 @@
 
   <view class="section-label">谁能看到什么</view>
   <view class="group rules">
-    <view class="rule">你自己始终能看到自己占用和行程的标题、地点。</view>
-    <view class="rule">同一个搭子组能看到本组行程的标题、地点和谁参加。个人占用默认也能看到标题，勾选「只显示忙碌」后只显示忙碌。</view>
-    <view class="rule">其他搭子组里的人只看到你「忙碌」或「可能忙」，看不到另一个组的标题和地点。</view>
+    <view class="rule">你自己始终能看到自己占用和行程的内容。</view>
+    <view class="rule">同一个搭子组能看到本组行程做什么、什么时候和谁参加。个人占用默认也能看到标题，勾选「只显示忙碌」后只显示忙碌。</view>
+    <view class="rule">其他搭子组里的人只看到你「忙碌」或「可能忙」，看不到另一个组的内容。</view>
     <view class="rule">不在同一个组的人什么都看不到。时间按北京时间。</view>
   </view>
 </view>

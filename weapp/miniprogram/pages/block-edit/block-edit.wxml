@@ -1,7 +1,16 @@
 <view class="page" wx:if="{{loaded && pickerInit}}">
   <view class="field">
     <text class="label">被什么事占用</text>
-    <input class="input" value="{{title}}" maxlength="80" placeholder="加班" bindinput="onTitle" />
+    <view class="chips">
+      <view
+        wx:for="{{choices}}"
+        wx:key="*this"
+        class="chip {{item === title ? 'on' : ''}}"
+        hover-class="chip-hover"
+        data-value="{{item}}"
+        bindtap="onTitle"
+      >{{item}}</view>
+    </view>
   </view>
 
   <view class="field">

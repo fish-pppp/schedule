@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { and, asc, eq, gt, inArray, lt, ne, sql } from "drizzle-orm";
 
 import { db } from "@/db";
@@ -23,72 +24,6 @@ export async function listGroupMembers(groupId: string) {
     .innerJoin(user, eq(user.id, membership.userId))
     .where(eq(membership.groupId, groupId))
     .orderBy(asc(membership.createdAt));
-}
-
-export async function getHome(userId: string) {
-  const now = new Date();
-  const [groups, blocks, upcomingOutings] = await Promise.all([
-    db
-      .select({
-        id: buddyGroup.id,
-        name: buddyGroup.name,
-        color: buddyGroup.color,
-        role: membership.role,
-      })
-      .from(membership)
-      .innerJoin(buddyGroup, eq(membership.groupId, buddyGroup.id))
-      .where(eq(membership.userId, userId))
-      .orderBy(asc(membership.createdAt)),
-    db
-      .select()
-      .from(personalBlock)
-      .where(and(eq(personalBlock.userId, userId), gt(personalBlock.endAt, now)))
-      .orderBy(asc(personalBlock.startAt))
-      .limit(12),
-    db
-      .select({
-        id: outing.id,
-        title: outing.title,
-        place: outing.place,
-        startAt: outing.startAt,
-        endAt: outing.endAt,
-        groupId: outing.groupId,
-        groupName: buddyGroup.name,
-        color: buddyGroup.color,
-        status: rsvp.status,
-      })
-      .from(rsvp)
-      .innerJoin(outing, eq(rsvp.outingId, outing.id))
-      .innerJoin(buddyGroup, eq(outing.groupId, buddyGroup.id))
-      .where(and(eq(rsvp.userId, userId), inArray(rsvp.status, ["going", "maybe"]), gt(outing.endAt, now)))
-      .orderBy(asc(outing.startAt))
-      .limit(12),
-  ]);
-
-  const groupIds = groups.map((group) => group.id);
-  const outingIds = upcomingOutings.map((plan) => plan.id);
-  const [counts, pendingRows] = await Promise.all([
-    groupIds.length === 0
-      ? Promise.resolve([])
-      : db
-          .select({
-            groupId: membership.groupId,
-            total: sql<number>`cast(count(*) as int)`,
-          })
-          .from(membership)
-          .where(inArray(membership.groupId, groupIds))
-          .groupBy(membership.groupId),
-    outingIds.length === 0
-      ? Promise.resolve([])
-      : db
-          .select({ outingId: rsvp.outingId, status: rsvp.status })
-          .from(rsvp)
-          .where(and(inArray(rsvp.outingId, outingIds), eq(rsvp.status, "invited"))),
-  ]);
-  const pending = pendingOutingIds(pendingRows);
-  const settledOutings = upcomingOutings.filter((plan) => !pending.has(plan.id));
-
-  return { groups, blocks, upcomingOutings: settledOutings, counts };
 }
 
 export async function getOwnBlocks(userId: string) {
@@ -393,20 +328,22 @@ export type InboxPlan = {
   endAt: Date;
   groupId: string;
   groupName: string;
+  groupColor: string;
   createdBy: string;
   creatorName: string;
   myStatus: string;
   people: { userId: string; name: string; status: string }[];
 };
 
-export async function countOpenInvites(userId: string) {
+/** The tab bar and the home page both ask during one request. */
+export const countOpenInvites = cache(async (userId: string) => {
   const rows = await db
     .select({ total: sql<number>`cast(count(*) as int)` })
     .from(rsvp)
     .innerJoin(outing, eq(rsvp.outingId, outing.id))
     .where(and(eq(rsvp.userId, userId), eq(rsvp.status, "invited"), gt(outing.endAt, new Date())));
   return Number(rows[0]?.total ?? 0);
-}
+});
 
 export async function getInbox(userId: string): Promise<{ received: InboxPlan[]; sent: InboxPlan[]; waiting: InboxPlan[] }> {
   const now = new Date();
@@ -418,6 +355,7 @@ export async function getInbox(userId: string): Promise<{ received: InboxPlan[];
     endAt: outing.endAt,
     groupId: outing.groupId,
     groupName: buddyGroup.name,
+    groupColor: buddyGroup.color,
     createdBy: outing.createdBy,
   };
   const [receivedBase, sentBase, answeredBase] = await Promise.all([
@@ -624,6 +562,7 @@ export async function getAgenda(userId: string, range?: { start: Date; end: Date
 
   return {
     today,
+    hasGroups: circle.groups.length > 0,
     days: buildAgenda({
       viewerId: userId,
       now,

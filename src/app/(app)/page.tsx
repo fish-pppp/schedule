@@ -1,20 +1,25 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { AgendaList } from "@/components/agenda-list";
+import { AgendaList, DayEntries } from "@/components/agenda-list";
 import { AgendaMonth } from "@/components/agenda-month";
+import { EmptyState } from "@/components/empty-state";
 import { HolidayNote } from "@/components/holiday-mark";
+import { Icon } from "@/components/icons";
 import { Loading } from "@/components/loading";
-import { agendaDayTitle } from "@/lib/agenda";
-import { addMonths, currentShanghaiYmd, dayBounds, formatMonthTitle, isMonthKey, isYmd, monthGrid, monthKeyOf } from "@/lib/time";
+import { MonthNav } from "@/components/month-nav";
+import { Page } from "@/components/page-header";
+import { ThemeColor } from "@/components/theme-color";
+import { agendaDayTitle, withFreeDays, type AgendaDay } from "@/lib/agenda";
+import { currentShanghaiYmd, dayBounds, formatDay, isMonthKey, isYmd, monthGrid, monthKeyOf } from "@/lib/time";
 import { requireUser } from "@/server/guard";
-import { getAgenda } from "@/server/queries";
+import { countOpenInvites, getAgenda } from "@/server/queries";
 
-export default function HomePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ view?: string; month?: string; day?: string }>;
-}) {
+const SOON = 7;
+
+type Search = Promise<{ view?: string; month?: string; day?: string }>;
+
+export default function HomePage({ searchParams }: { searchParams: Search }) {
   return (
     <Suspense fallback={<Loading />}>
       <HomeContent searchParams={searchParams} />
@@ -22,130 +27,134 @@ export default function HomePage({
   );
 }
 
-async function HomeContent({
-  searchParams,
-}: {
-  searchParams: Promise<{ view?: string; month?: string; day?: string }>;
-}) {
+async function HomeContent({ searchParams }: { searchParams: Search }) {
   const user = await requireUser();
   const params = await searchParams;
-  const calendar = params.view === "calendar";
   const today = currentShanghaiYmd();
-  const month = params.month && isMonthKey(params.month) ? params.month : monthKeyOf(today);
-  const grid = monthGrid(month);
-  const first = grid[0] ?? `${month}-01`;
-  const last = grid.at(-1) ?? first;
-  const agenda = calendar
-    ? await getAgenda(user.id, { start: dayBounds(first).start, end: dayBounds(last).end })
-    : await getAgenda(user.id);
-  const selected = calendar && params.day && isYmd(params.day) && grid.includes(params.day) ? params.day : null;
-  const selectedDay = selected ? agenda.days.find((day) => day.ymd === selected) : undefined;
+  if (params.view === "calendar") {
+    const month = params.month && isMonthKey(params.month) ? params.month : monthKeyOf(today);
+    return <CalendarView userId={user.id} today={today} month={month} day={params.day} />;
+  }
+
+  const [agenda, invites] = await Promise.all([getAgenda(user.id), countOpenInvites(user.id)]);
+  const days = withFreeDays(agenda.days, today, SOON);
 
   return (
-    <main id="main" className="mx-auto max-w-lg">
-      <div className="mb-4 flex items-end justify-between gap-3 px-1">
-        <h1 className="text-[34px] leading-tight font-semibold tracking-tight">日程</h1>
-        <div className="mb-1 flex items-center gap-4">
-          <Link href="/blocks" className="text-[17px] text-accent">
-            占用
+    <main id="main">
+      <HomeHeader today={today} calendar={false} />
+      <WeekStrip days={days.slice(0, SOON)} today={today} />
+      <Page>
+        {invites > 0 ? (
+          <Link href="/inbox" className="press mt-4 flex min-h-14 items-center gap-3 rounded-2xl bg-ink px-4 text-white">
+            <Icon name="inbox" size={22} />
+            <span className="flex-1 text-[16px] font-medium">有 {invites} 个邀请等你回复</span>
+            <Icon name="next" size={18} />
           </Link>
-          <Link href={`/plan?date=${selected ?? agenda.today}`} className="text-[17px] text-accent">
-            约一下
-          </Link>
-        </div>
-      </div>
-
-      <div className="mb-4 flex items-center justify-between gap-3 px-1">
-        <div className="inline-flex rounded-lg bg-[#e5e5ea] p-0.5 text-[13px] font-medium" role="tablist" aria-label="日程视图">
-          <Link
-            href="/"
-            role="tab"
-            aria-selected={!calendar}
-            className={`rounded-md px-3 py-1 ${calendar ? "text-muted" : "bg-card text-ink shadow-sm"}`}
-          >
-            列表
-          </Link>
-          <Link
-            href={`/?view=calendar&month=${month}`}
-            role="tab"
-            aria-selected={calendar}
-            className={`rounded-md px-3 py-1 ${calendar ? "bg-card text-ink shadow-sm" : "text-muted"}`}
-          >
-            日历
-          </Link>
-        </div>
-        {calendar ? (
-          <div className="flex items-center text-[17px] font-semibold tracking-tight">
-            <Link
-              className="grid size-8 place-items-center text-[22px] leading-none text-accent"
-              href={`/?view=calendar&month=${addMonths(month, -1)}`}
-              aria-label="上个月"
-            >
-              ‹
-            </Link>
-            <span className="px-1">{formatMonthTitle(month)}</span>
-            <Link
-              className="grid size-8 place-items-center text-[22px] leading-none text-accent"
-              href={`/?view=calendar&month=${addMonths(month, 1)}`}
-              aria-label="下个月"
-            >
-              ›
-            </Link>
-          </div>
         ) : null}
-      </div>
-
-      {calendar ? (
-        <>
-          {month !== monthKeyOf(today) ? (
-            <p className="mb-2 px-1 text-right text-[15px]">
-              <Link href="/?view=calendar" className="text-accent">
-                回到本月
-              </Link>
-            </p>
-          ) : null}
-          <AgendaMonth month={month} today={today} grid={grid} agenda={agenda.days} selected={selected} />
-          {selected ? (
-            <div className="mt-6">
-              {selectedDay ? (
-                <AgendaList days={[selectedDay]} />
-              ) : (
-                <EmptyDay ymd={selected} today={today} />
-              )}
-            </div>
-          ) : (
-            <p className="mt-3 px-1 text-[13px] text-muted">点一天，查看当天的安排。</p>
-          )}
-        </>
-      ) : agenda.days.length === 0 ? (
-        <p className="px-1 text-[15px] text-muted">
-          还没有安排。{" "}
-          <Link href={`/plan?date=${agenda.today}`} className="text-accent">
-            约一下
-          </Link>
-        </p>
-      ) : (
-        <AgendaList days={agenda.days} />
-      )}
+        {agenda.hasGroups || agenda.days.length > 0 ? (
+          <AgendaList days={days} />
+        ) : (
+          <EmptyState
+            title="先拉一个搭子组"
+            body="建好后把链接发给朋友，就能看到彼此哪天有空，一起约。"
+            href="/groups/new"
+            action="新建搭子组"
+          />
+        )}
+      </Page>
     </main>
   );
 }
 
-function EmptyDay({ ymd, today }: { ymd: string; today: string }) {
-  const heading = agendaDayTitle(ymd, today);
+async function CalendarView({ userId, today, month, day }: { userId: string; today: string; month: string; day?: string }) {
+  const grid = monthGrid(month);
+  const first = grid[0] ?? `${month}-01`;
+  const last = grid.at(-1) ?? first;
+  const agenda = await getAgenda(userId, { start: dayBounds(first).start, end: dayBounds(last).end });
+  const selected = day && isYmd(day) && grid.includes(day) ? day : monthKeyOf(today) === month ? today : `${month}-01`;
+  const picked: AgendaDay = agenda.days.find((item) => item.ymd === selected) ?? {
+    ymd: selected,
+    ...agendaDayTitle(selected, today),
+    mine: [],
+    others: [],
+  };
+
   return (
-    <section>
-      <div className="mb-2 px-1">
-        <h2 className="text-[22px] font-semibold tracking-tight">{heading.title}</h2>
-        {heading.subtitle ? <p className="text-[13px] text-muted">{heading.subtitle}</p> : null}
-        <HolidayNote ymd={ymd} />
+    <main id="main">
+      <HomeHeader today={today} calendar />
+      <Page className="pt-4">
+        <MonthNav month={month} current={monthKeyOf(today)} href={(next) => `/?view=calendar&month=${next}`} />
+        <div className="mt-2">
+          <AgendaMonth month={month} today={today} grid={grid} agenda={agenda.days} selected={selected} />
+        </div>
+        <section className="mt-3 border-t border-line pt-4">
+          <h2 className="mb-2 flex items-baseline gap-2 text-[17px] font-semibold">
+            {formatDay(selected)}
+            <HolidayNote ymd={selected} />
+          </h2>
+          <DayEntries day={picked} />
+        </section>
+      </Page>
+    </main>
+  );
+}
+
+function HomeHeader({ today, calendar }: { today: string; calendar: boolean }) {
+  const [date = "", weekday = ""] = formatDay(today).split(" ");
+  const tab = (on: boolean) =>
+    `press grid h-10 place-items-center rounded-full px-4.5 text-[15px] ${on ? "bg-ink font-semibold text-white" : "font-medium text-ink"}`;
+  return (
+    <header className="bg-brand pt-[env(safe-area-inset-top,0px)]">
+      <ThemeColor color="#ffd42e" />
+      <div className="mx-auto flex max-w-lg items-center justify-between gap-4 px-5 pt-5 pb-4">
+        <h1 className="flex items-center gap-3">
+          <span className="font-num text-[56px] leading-none font-semibold" aria-hidden="true">
+            {Number(today.slice(8, 10))}
+          </span>
+          <span className="text-[16px] leading-snug font-semibold">
+            <span className="block">{weekday}</span>
+            <span className="block" aria-hidden="true">
+              {Number(today.slice(5, 7))}月
+            </span>
+            <span className="sr-only">{date}，日程</span>
+          </span>
+        </h1>
+        <nav className="flex rounded-full bg-white/65 p-1" aria-label="日程视图">
+          <Link href="/" aria-current={calendar ? undefined : "page"} className={tab(!calendar)}>
+            列表
+          </Link>
+          <Link href="/?view=calendar" aria-current={calendar ? "page" : undefined} className={tab(calendar)}>
+            月历
+          </Link>
+        </nav>
       </div>
-      <p className="px-1 text-[15px] text-muted">
-        这天没有安排。{" "}
-        <Link href={`/plan?date=${ymd}`} className="text-accent">
-          约一下
-        </Link>
-      </p>
-    </section>
+    </header>
+  );
+}
+
+/** The next seven days at a glance. Tapping one jumps to it in the list. */
+function WeekStrip({ days, today }: { days: AgendaDay[]; today: string }) {
+  return (
+    <nav className="sticky top-0 z-20 bg-brand" aria-label="接下来七天">
+      <ul className="mx-auto grid max-w-lg grid-cols-7 px-3 pb-3">
+        {days.map((day) => (
+          <li key={day.ymd}>
+            <a
+              href={`#day-${day.ymd}`}
+              aria-label={`${formatDay(day.ymd)}，${day.mine.length === 0 ? "你有空" : `你有 ${day.mine.length} 个安排`}`}
+              className={`press flex h-16 flex-col items-center justify-center rounded-2xl ${day.ymd === today ? "bg-white" : ""}`}
+            >
+              <span className="text-[13px]">{day.ymd === today ? "今" : formatDay(day.ymd).slice(-1)}</span>
+              <span className="font-num text-[21px] leading-6 font-semibold">{Number(day.ymd.slice(8, 10))}</span>
+              <span className="flex h-1.5 gap-0.5" aria-hidden="true">
+                {day.mine.slice(0, 3).map((item) => (
+                  <span key={item.key} className="size-1.5 rounded-full bg-ink" />
+                ))}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

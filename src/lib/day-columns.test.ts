@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { buildDayColumns, type SliceEntry, type SliceMember } from "./day-columns.ts";
+import { buildDayColumns, freeGaps, type SliceEntry, type SliceMember } from "./day-columns.ts";
 
 const day = "2026-10-10";
 
@@ -70,4 +70,30 @@ test("a gap between one person's plans splits the row", () => {
 test("an empty day has no rows", () => {
   assert.deepEqual(buildDayColumns(day, [member("a", "小明", "#c6533a", [])]), []);
   assert.deepEqual(buildDayColumns("nope", []), []);
+});
+
+test("finds the stretches when everyone is free", () => {
+  const columns = buildDayColumns(day, [
+    member("a", "小明", "#c6533a", [entry("2026-10-10T10:00:00", "2026-10-10T14:00:00")]),
+    member("b", "小红", "#1f6f68", [entry("2026-10-10T13:00:00", "2026-10-10T18:20:00")]),
+  ]);
+  assert.deepEqual(
+    freeGaps(columns).map((gap) => [gap.start, gap.end]),
+    [
+      ["08:00", "10:00"],
+      ["18:20", "23:00"],
+    ],
+  );
+  assert.deepEqual(freeGaps(columns, 20 * 60).map((gap) => gap.start), ["20:00"]);
+});
+
+test("skips gaps under an hour and has none on a full day", () => {
+  const short = buildDayColumns(day, [
+    member("a", "小明", "#c6533a", [
+      entry("2026-10-10T00:00:00", "2026-10-10T12:00:00"),
+      entry("2026-10-10T12:30:00", "2026-10-11T00:00:00", { title: "吃饭" }),
+    ]),
+  ]);
+  assert.deepEqual(freeGaps(short), []);
+  assert.deepEqual(freeGaps([]).map((gap) => [gap.start, gap.end]), [["08:00", "23:00"]]);
 });

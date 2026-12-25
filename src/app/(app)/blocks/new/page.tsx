@@ -1,15 +1,19 @@
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { BlockForm } from "@/components/block-form";
+import { Fresh } from "@/components/fresh";
 import { Loading } from "@/components/loading";
+import { Page, SubHeader } from "@/components/page-header";
 import { safeNext } from "@/lib/paths";
-import { currentShanghaiYmd } from "@/lib/time";
+import { slotOn } from "@/lib/time-range";
+import { currentShanghaiYmd, isYmd } from "@/lib/time";
 import { requireUser } from "@/server/guard";
 
-export const metadata = { title: "添加占用" };
+export const metadata = { title: "记一段没空的时间" };
 
-export default function NewBlockPage({ searchParams }: { searchParams: Promise<{ returnTo?: string }> }) {
+type Search = Promise<{ returnTo?: string; date?: string }>;
+
+export default function NewBlockPage({ searchParams }: { searchParams: Search }) {
   return (
     <Suspense fallback={<Loading />}>
       <NewBlockContent searchParams={searchParams} />
@@ -17,20 +21,21 @@ export default function NewBlockPage({ searchParams }: { searchParams: Promise<{
   );
 }
 
-async function NewBlockContent({ searchParams }: { searchParams: Promise<{ returnTo?: string }> }) {
+async function NewBlockContent({ searchParams }: { searchParams: Search }) {
   await requireUser();
   const params = await searchParams;
   const returnTo = safeNext(params.returnTo ?? "/blocks");
+  const today = currentShanghaiYmd();
+  const date = params.date && isYmd(params.date) ? params.date : today;
 
   return (
-    <main id="main" className="mx-auto max-w-lg">
-      <Link href={returnTo} className="text-[15px] text-accent">
-        ‹ 返回
-      </Link>
-      <h1 className="mt-1 text-[34px] leading-tight font-semibold tracking-tight">添加占用</h1>
-      <div className="inset-group mt-6 px-4 py-4">
-        <BlockForm returnTo={returnTo} defaultDate={currentShanghaiYmd()} />
-      </div>
+    <main id="main">
+      <SubHeader title="我没空" back={returnTo} />
+      <Page className="pt-3">
+        <Fresh>
+          <BlockForm key={date} returnTo={returnTo} today={today} range={slotOn(date, "19:00")} />
+        </Fresh>
+      </Page>
     </main>
   );
 }

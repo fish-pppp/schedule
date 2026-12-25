@@ -1,20 +1,17 @@
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { Loading } from "@/components/loading";
+import { MissingPage } from "@/components/missing-page";
 import { OutingList } from "@/components/outing-list";
+import { Page, SubHeader } from "@/components/page-header";
 import { requireUser } from "@/server/guard";
 import { getGroupPage } from "@/server/queries";
 
-export const metadata = { title: "后续行程" };
+export const metadata = { title: "约好的行程" };
 
-export default function GroupOutingsPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ month?: string }>;
-}) {
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ month?: string }> };
+
+export default function GroupOutingsPage({ params, searchParams }: Props) {
   return (
     <Suspense fallback={<Loading />}>
       <OutingsContent params={params} searchParams={searchParams} />
@@ -22,45 +19,30 @@ export default function GroupOutingsPage({
   );
 }
 
-async function OutingsContent({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ month?: string }>;
-}) {
+async function OutingsContent({ params, searchParams }: Props) {
   const user = await requireUser();
   const { id } = await params;
   const { month } = await searchParams;
   const data = await getGroupPage(user.id, id, month);
 
   if (!data) {
-    return (
-      <main id="main" className="space-y-3">
-        <h1 className="text-2xl font-semibold">找不到这个搭子组</h1>
-        <Link href="/groups" className="text-sm font-medium text-accent">
-          回到搭子组
-        </Link>
-      </main>
-    );
+    return <MissingPage title="找不到这个搭子组" body="它可能已经解散，或者你还不在里面。" back="/groups" />;
   }
 
   return (
-    <main id="main" className="mx-auto max-w-lg">
-      <Link href={`/groups/${id}?month=${data.month}`} className="text-[15px] text-accent">
-        ‹ {data.group.name}
-      </Link>
-      <h1 className="mt-1 px-0.5 text-[34px] leading-tight font-semibold tracking-tight">后续行程</h1>
-      <div className="mt-6">
+    <main id="main">
+      <SubHeader title={`${data.group.name}的行程`} back={`/groups/${id}?month=${data.month}`} />
+      <Page>
         <OutingList
+          groupId={id}
+          color={data.group.color}
           outings={data.outings}
           members={data.members}
           viewerId={data.viewerId}
           canModerate={data.group.role === "owner"}
-          month={data.month}
           returnTo={`/groups/${id}/outings?month=${data.month}`}
         />
-      </div>
+      </Page>
     </main>
   );
 }

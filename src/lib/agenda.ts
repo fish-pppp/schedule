@@ -40,6 +40,8 @@ export type AgendaRsvp = {
 
 export type AgendaMine = {
   key: string;
+  kind: "block" | "outing";
+  outingId: string | null;
   title: string;
   when: string;
   meta: string;
@@ -50,6 +52,8 @@ export type AgendaMine = {
 
 export type AgendaOther = {
   key: string;
+  /** Set only when the viewer may see which outing this is. */
+  outingId: string | null;
   name: string;
   when: string;
   label: string;
@@ -150,6 +154,8 @@ export function buildAgenda(input: {
     for (const ymd of coveredDays(block.startAt, block.endAt, floor, horizonEnd)) {
       ensure(ymd).mine.push({
         key: `block-${block.id}-${ymd}`,
+        kind: "block",
+        outingId: null,
         title: block.title,
         when: formatSlot(block.startAt, block.endAt, ymd),
         meta: "占用",
@@ -171,6 +177,8 @@ export function buildAgenda(input: {
     for (const ymd of coveredDays(outing.startAt, outing.endAt, floor, horizonEnd)) {
       ensure(ymd).mine.push({
         key: `outing-${outing.id}-${ymd}`,
+        kind: "outing",
+        outingId: outing.id,
         title: outing.title,
         when: formatSlot(outing.startAt, outing.endAt, ymd),
         meta: group ? (rsvp.status === "maybe" ? `${group.name} · 可能` : group.name) : "行程",
@@ -192,6 +200,7 @@ export function buildAgenda(input: {
       for (const ymd of coveredDays(block.startAt, block.endAt, floor, horizonEnd)) {
         ensure(ymd).others.push({
           key: `${person.userId}-block-${block.id}-${ymd}`,
+          outingId: null,
           name: person.name,
           when: formatSlot(block.startAt, block.endAt, ymd),
           label: hidden ? "忙碌" : block.title,
@@ -212,6 +221,7 @@ export function buildAgenda(input: {
       for (const ymd of coveredDays(outing.startAt, outing.endAt, floor, horizonEnd)) {
         ensure(ymd).others.push({
           key: `${person.userId}-outing-${outing.id}-${ymd}`,
+          outingId: detail ? outing.id : null,
           name: person.name,
           when: formatSlot(outing.startAt, outing.endAt, ymd),
           label: detail ? outing.title : rsvp.status === "maybe" ? "可能忙" : "忙碌",
@@ -232,6 +242,8 @@ export function buildAgenda(input: {
         ...entry.day,
         mine: entry.mine.map((item) => ({
           key: item.key,
+          kind: item.kind,
+          outingId: item.outingId,
           title: item.title,
           when: item.when,
           meta: item.meta,
@@ -241,6 +253,7 @@ export function buildAgenda(input: {
         })),
         others: entry.others.map((item) => ({
           key: item.key,
+          outingId: item.outingId,
           name: item.name,
           when: item.when,
           label: item.label,
@@ -250,4 +263,40 @@ export function buildAgenda(input: {
       };
     })
     .filter((day) => day.mine.length > 0 || day.others.length > 0);
+}
+
+export type AgendaMineCard = AgendaMine & { companions: string[] };
+
+export type AgendaOtherLine = Omit<AgendaOther, "name" | "outingId"> & { names: string[] };
+
+/**
+ * One line per outing instead of one per person. Friends on an outing I am also on
+ * become companions of my card, so the same plan is not listed twice.
+ */
+export function summarizeDay(day: AgendaDay): { mine: AgendaMineCard[]; others: AgendaOtherLine[] } {
+  const mine = day.mine.map((item) => ({ ...item, companions: [] as string[] }));
+  const cards = new Map(mine.flatMap((item) => (item.outingId ? [[item.outingId, item] as const] : [])));
+  const lines = new Map<string, AgendaOtherLine>();
+  for (const { name, outingId, ...rest } of day.others) {
+    const card = outingId ? cards.get(outingId) : undefined;
+    if (card) {
+      card.companions.push(name);
+      continue;
+    }
+    const line = lines.get(outingId ?? rest.key);
+    if (line) line.names.push(name);
+    else lines.set(outingId ?? rest.key, { ...rest, names: [name] });
+  }
+  return { mine, others: [...lines.values()] };
+}
+
+/** The first `count` days from today always appear, so a free day is visible as free. */
+export function withFreeDays(days: readonly AgendaDay[], today: string, count: number): AgendaDay[] {
+  const byDay = new Map(days.map((day) => [day.ymd, day]));
+  const soon = Array.from({ length: count }, (_, index) => {
+    const ymd = addDays(today, index);
+    return byDay.get(ymd) ?? { ymd, ...agendaDayTitle(ymd, today), mine: [], others: [] };
+  });
+  const last = soon.at(-1)?.ymd ?? "";
+  return [...soon, ...days.filter((day) => day.ymd > last)];
 }

@@ -152,3 +152,25 @@ export function buildDayColumns(day: string, members: readonly SliceMember[]): D
   flush();
   return columns;
 }
+
+export type FreeGap = { startRatio: number; endRatio: number; start: string; end: string };
+
+function clockAt(minutes: number): string {
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+/** Stretches of at least an hour when nobody in `columns` is busy, within the given minutes of the day. */
+export function freeGaps(columns: readonly DayColumn[], fromMinute = 8 * 60, untilMinute = 23 * 60): FreeGap[] {
+  const gaps: FreeGap[] = [];
+  let cursor = fromMinute;
+  const push = (until: number) => {
+    if (until - cursor < 60) return;
+    gaps.push({ startRatio: cursor / 1440, endRatio: until / 1440, start: clockAt(cursor), end: clockAt(until) });
+  };
+  for (const column of columns) {
+    push(Math.min(Math.floor(column.startRatio * 1440 + 1e-6), untilMinute));
+    cursor = Math.max(cursor, Math.ceil(column.endRatio * 1440 - 1e-6));
+  }
+  push(untilMinute);
+  return gaps;
+}

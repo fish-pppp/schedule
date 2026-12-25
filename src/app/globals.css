@@ -1,21 +1,55 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", var(--font-noto), "Noto Sans SC", sans-serif;
-  --color-paper: #f2f2f7;
-  --color-ink: #1c1c1e;
-  --color-card: #ffffff;
-  --color-line: #e5e5ea;
-  --color-muted: #8e8e93;
-  --color-accent: #007aff;
-  --color-maybe: #ff9500;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --font-num: var(--font-barlow), -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+  --color-paper: #ffffff;
+  --color-ink: #1b1b1f;
+  --color-fill: #f4f4f5;
+  --color-fill-strong: #e9e9eb;
+  --color-line: #ebebed;
+  --color-muted: #6c6c74;
+  --color-faint: #b6b6bd;
+  --color-brand: #ffd42e;
+  --color-brand-soft: #fff4c2;
+  --color-danger: #d3321f;
+  --color-rest: #d3321f;
+}
+
+:root {
+  color-scheme: light;
+  --tab-bar: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+@layer base {
+  h1 {
+    text-wrap: balance;
+  }
+}
+
+html {
+  scroll-padding-top: 6rem;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   background: var(--color-paper);
   color: var(--color-ink);
-  font-family: var(--font-sans), "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+label,
+summary {
+  touch-action: manipulation;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
 }
 
 :focus-visible {
@@ -23,129 +57,214 @@ body {
   outline-offset: 2px;
 }
 
-.slot-dialog {
-  width: min(26rem, calc(100vw - 2rem));
-  margin: auto;
-  max-height: min(40rem, calc(100vh - 2rem));
-  overflow: auto;
-  border: 0;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.22);
+/* A group's or person's own colour, deep enough to carry white text. */
+.solid {
+  background: color-mix(in oklab, var(--c) 86%, #000);
+  color: #fff;
 }
 
-@media (max-width: 640px) {
-  .slot-dialog {
-    width: 100%;
-    max-width: 100%;
-    margin: auto 0 0;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
+.tint {
+  background: color-mix(in oklab, var(--c) 13%, #fff);
+  color: color-mix(in oklab, var(--c) 62%, #000);
+}
+
+.press {
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.press:active:not(:disabled) {
+  transform: scale(0.975);
+  opacity: 0.88;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Rows that share one filled box, separated by hairlines. */
+.rows {
+  overflow: hidden;
+  border-radius: 1.125rem;
+  background: var(--color-fill);
+}
+
+.rows:not(.row) > * + * {
+  border-top: 1px solid var(--color-fill-strong);
+}
+
+.row {
+  display: flex;
+  width: 100%;
+  min-height: 3.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 1rem;
+  text-align: left;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 3.125rem;
+  height: 1.875rem;
+  appearance: none;
+  border-radius: 999px;
+  background: #cfcfd4;
+  transition: background 0.18s ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.22);
+  transition: transform 0.18s ease;
+}
+
+.switch:checked {
+  background: var(--color-ink);
+}
+
+.switch:checked::after {
+  transform: translateX(1.25rem);
+}
+
+/* The native date and time pickers, behind text we format ourselves. */
+.pick {
+  position: relative;
+  display: inline-flex;
+  height: 2.5rem;
+  align-items: center;
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 0 0.75rem;
+  font-weight: 500;
+}
+
+.pick:focus-within {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 1px;
+}
+
+.pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  appearance: none;
+  cursor: pointer;
+  opacity: 0;
+  font-size: 16px;
+}
+
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 32rem;
+  max-height: min(88dvh, 46rem);
+  margin: 0 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  padding: 0.625rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+.sheet[open] {
+  animation: sheet-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.42);
+}
+
+.full-screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  padding: 0;
+}
+
+.full-screen[open] {
+  display: flex;
+  flex-direction: column;
+  animation: sheet-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(2.5rem);
+    opacity: 0;
   }
 }
 
-.slot-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.32);
-}
-
-.month-mark {
-  display: block;
-  height: 0.28rem;
-  width: 100%;
-  border-radius: 999px;
-}
-
-.day-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  overflow: auto;
-  overscroll-behavior: contain;
-  background: var(--color-paper);
-}
-
-.day-timetable {
-  overflow: hidden;
-  border-radius: 0.75rem;
-  background-color: #f2f2f7;
+.hours {
   background-image: repeating-linear-gradient(
     to bottom,
-    transparent 0,
-    transparent calc(var(--hour) - 1px),
-    var(--color-line) calc(var(--hour) - 1px),
-    var(--color-line) var(--hour)
+    var(--color-line) 0,
+    var(--color-line) 1px,
+    transparent 1px,
+    transparent var(--hour)
   );
 }
 
-.day-share {
-  display: flex;
-  width: 0;
-  min-width: 0;
-  flex: 1 1 0;
-  flex-direction: column;
-  justify-content: flex-start;
-  overflow: hidden;
-  border-radius: 0.5rem;
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.25;
-}
-
-.day-share p {
-  overflow: hidden;
-  padding: 0 0.45rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.day-share p:first-child {
-  padding-top: 0.3rem;
-}
-
-.day-share.is-maybe {
+.maybe {
   background-image: repeating-linear-gradient(
     -45deg,
-    transparent,
-    transparent 4px,
-    rgba(255, 255, 255, 0.38) 4px,
-    rgba(255, 255, 255, 0.38) 7px
+    transparent 0,
+    transparent 5px,
+    rgb(255 255 255 / 0.2) 5px,
+    rgb(255 255 255 / 0.2) 9px
   );
 }
 
-.inset-group {
-  overflow: hidden;
-  border-radius: 12px;
-  background: #fff;
+details > summary {
+  list-style: none;
 }
 
-.inset-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 3.25rem;
-  padding: 0.6rem 1rem;
-  background: #fff;
+details > summary::-webkit-details-marker {
+  display: none;
 }
 
-.inset-line {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 3.75rem;
-  height: 0.5px;
-  background: rgba(60, 60, 67, 0.22);
+details[open] > summary .turn {
+  transform: rotate(180deg);
 }
 
-.inset-line.is-flush {
-  left: 1rem;
+.skeleton {
+  animation: skeleton 1.3s ease-in-out infinite alternate;
+  background: var(--color-fill);
 }
 
-.inset-block {
-  position: relative;
-  background: #fff;
-  padding: 0.9rem 1rem 1rem;
+@keyframes skeleton {
+  to {
+    background: var(--color-fill-strong);
+  }
 }
 
-.inset-group > li + li > .inset-block {
-  box-shadow: inset 0 0.5px 0 rgba(60, 60, 67, 0.22);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

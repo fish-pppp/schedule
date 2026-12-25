@@ -1,14 +1,17 @@
-import Link from "next/link";
 import { Suspense } from "react";
 
-import { EditBlockForm } from "@/components/edit-block-form";
+import { BlockForm } from "@/components/block-form";
 import { Loading } from "@/components/loading";
-import { addDays, formatClock, isWholeDays, shanghaiYmd } from "@/lib/time";
+import { MissingPage } from "@/components/missing-page";
+import { Page, SubHeader } from "@/components/page-header";
+import { SubmitButton } from "@/components/submit-button";
+import { rangeFrom } from "@/lib/time-range";
+import { currentShanghaiYmd } from "@/lib/time";
 import { deleteBlock } from "@/server/block-actions";
 import { requireUser } from "@/server/guard";
 import { getOwnBlocks } from "@/server/queries";
 
-export const metadata = { title: "修改占用" };
+export const metadata = { title: "修改没空的时间" };
 
 export default function EditBlockPage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -21,48 +24,36 @@ export default function EditBlockPage({ params }: { params: Promise<{ id: string
 async function EditBlockContent({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
   const { id } = await params;
-  const blocks = await getOwnBlocks(user.id);
-  const block = blocks.find((item) => item.id === id);
+  const block = (await getOwnBlocks(user.id)).find((item) => item.id === id);
 
   if (!block) {
-    return (
-      <main id="main" className="mx-auto max-w-lg space-y-3">
-        <h1 className="text-[22px] font-semibold">找不到这段占用</h1>
-        <Link href="/blocks" className="text-[15px] text-accent">
-          回到占用
-        </Link>
-      </main>
-    );
+    return <MissingPage title="找不到这段时间" body="它可能已经被删掉了。" back="/blocks" />;
   }
 
-  const whole = isWholeDays(block.startAt, block.endAt);
-
   return (
-    <main id="main" className="mx-auto max-w-lg">
-      <Link href="/blocks" className="text-[15px] text-accent">
-        ‹ 占用
-      </Link>
-      <h1 className="mt-1 truncate text-[34px] leading-tight font-semibold tracking-tight">{block.title}</h1>
-      <div className="inset-group mt-6 px-4 py-4">
-        <EditBlockForm
-          id={block.id}
-          title={block.title}
-          startDate={shanghaiYmd(block.startAt)}
-          startTime={formatClock(block.startAt)}
-          endDate={whole ? addDays(shanghaiYmd(block.endAt), -1) : shanghaiYmd(block.endAt)}
-          endTime={formatClock(block.endAt)}
-          wholeDays={whole}
-          hideTitle={block.hideTitle}
+    <main id="main">
+      <SubHeader
+        title="修改"
+        back="/blocks"
+        action={
+          <form action={deleteBlock}>
+            <input type="hidden" name="id" value={block.id} />
+            <input type="hidden" name="returnTo" value="/blocks" />
+            <SubmitButton className="press h-11 px-2 text-[16px] font-medium text-danger" confirm={`删除「${block.title}」？`}>
+              删除
+            </SubmitButton>
+          </form>
+        }
+      />
+      <Page className="pt-3">
+        <BlockForm
+          key={`${block.title}${block.startAt.getTime()}${block.endAt.getTime()}${block.hideTitle}`}
+          block={{ id: block.id, title: block.title, hideTitle: block.hideTitle }}
+          range={rangeFrom(block.startAt, block.endAt)}
+          today={currentShanghaiYmd()}
           returnTo="/blocks"
         />
-      </div>
-      <form action={deleteBlock} className="inset-group mt-8">
-        <input type="hidden" name="id" value={block.id} />
-        <input type="hidden" name="returnTo" value="/blocks" />
-        <button type="submit" className="h-11 w-full text-[17px] text-[#ff3b30]">
-          删除
-        </button>
-      </form>
+      </Page>
     </main>
   );
 }

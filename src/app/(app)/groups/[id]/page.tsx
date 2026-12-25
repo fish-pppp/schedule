@@ -1,24 +1,26 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { Avatar } from "@/components/avatar";
 import type { CalendarEntry } from "@/components/day-screen";
-import { GroupInfo } from "@/components/group-info";
-import { Chevron } from "@/components/group-rows";
+import { GroupSettings } from "@/components/group-settings";
+import { Icon } from "@/components/icons";
+import { InviteButton } from "@/components/invite-button";
 import { Loading } from "@/components/loading";
+import { MissingPage } from "@/components/missing-page";
 import { MonthBoard } from "@/components/month-board";
-import { memberColor } from "@/lib/colors";
-import { addMonths, currentShanghaiYmd, formatMonthTitle } from "@/lib/time";
+import { MonthNav } from "@/components/month-nav";
+import { Page } from "@/components/page-header";
+import { ThemeColor } from "@/components/theme-color";
+import { deepColor, memberColor } from "@/lib/colors";
+import { currentShanghaiYmd, formatRange, monthKeyOf } from "@/lib/time";
 import { requireUser } from "@/server/guard";
 import { getGroupPage } from "@/server/queries";
 import type { VisibleEntry } from "@/lib/visibility";
 
-export default function GroupPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ month?: string }>;
-}) {
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ month?: string }> };
+
+export default function GroupPage({ params, searchParams }: Props) {
   return (
     <Suspense fallback={<Loading />}>
       <GroupContent params={params} searchParams={searchParams} />
@@ -26,80 +28,91 @@ export default function GroupPage({
   );
 }
 
-async function GroupContent({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ month?: string }>;
-}) {
+async function GroupContent({ params, searchParams }: Props) {
   const user = await requireUser();
   const { id } = await params;
   const { month } = await searchParams;
   const data = await getGroupPage(user.id, id, month);
 
   if (!data) {
-    return (
-      <main id="main" className="space-y-3">
-        <h1 className="text-2xl font-semibold">找不到这个搭子组</h1>
-        <p className="text-sm text-muted">它可能不存在，或者你还不在里面。</p>
-        <Link href="/" className="text-sm font-medium text-accent">
-          回到首页
-        </Link>
-      </main>
-    );
+    return <MissingPage title="找不到这个搭子组" body="它可能已经解散，或者你还不在里面。" back="/groups" />;
   }
 
+  const today = currentShanghaiYmd();
+  const here = `/groups/${id}?month=${data.month}`;
   const members = data.members.map((member, index) => ({
     userId: member.userId,
     name: member.name,
     color: memberColor(index),
     entries: member.entries.map(toCalendarEntry),
   }));
-  const outingsHref = `/groups/${id}/outings?month=${data.month}`;
+  const next = data.outings[0];
 
   return (
-    <main id="main" className="flex h-[calc(100dvh-11rem)] flex-col gap-3 overflow-hidden">
-      <GroupInfo
-        groupId={id}
-        name={data.group.name}
-        color={data.group.color}
-        inviteCode={data.group.inviteCode}
-        blocksHref={`/blocks/new?returnTo=${encodeURIComponent(`/groups/${id}?month=${data.month}`)}`}
-        sole={data.members.length <= 1}
-      />
-
-      <div className="flex shrink-0 items-end justify-between gap-3 px-1">
-        <h2 className="text-[22px] font-semibold tracking-tight">{formatMonthTitle(data.month)}</h2>
-        <div className="mb-0.5 flex items-center text-accent">
-          <Link className="grid size-8 place-items-center text-[22px] leading-none" href={`/groups/${id}?month=${addMonths(data.month, -1)}`} aria-label="上个月">
-            ‹
-          </Link>
-          <Link className="px-1 text-[15px]" href={`/groups/${id}`}>
-            今天
-          </Link>
-          <Link className="grid size-8 place-items-center text-[22px] leading-none" href={`/groups/${id}?month=${addMonths(data.month, 1)}`} aria-label="下个月">
-            ›
-          </Link>
+    <main id="main">
+      <header className="solid pt-[env(safe-area-inset-top,0px)]" style={{ ["--c" as string]: data.group.color }}>
+        <ThemeColor color={deepColor(data.group.color)} />
+        <div className="mx-auto max-w-lg px-5 pb-5">
+          <div className="-mx-2 flex h-14 items-center justify-between">
+            <Link href="/groups" aria-label="返回搭子组" className="press grid size-11 place-items-center rounded-full">
+              <Icon name="back" />
+            </Link>
+            <GroupSettings
+              groupId={id}
+              name={data.group.name}
+              blocksHref={`/blocks/new?returnTo=${encodeURIComponent(here)}`}
+              sole={members.length <= 1}
+            />
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <h1 className="line-clamp-2 min-w-0 text-[28px] leading-tight break-words font-bold">{data.group.name}</h1>
+            <InviteButton
+              path={`/join/${data.group.inviteCode}`}
+              groupName={data.group.name}
+              className="press flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-[15px] font-semibold text-ink"
+            />
+          </div>
+          <ul className="no-scrollbar -mx-5 mt-3 flex gap-4 overflow-x-auto px-5 pt-1" aria-label="成员">
+            {members.map((member) => (
+              <li key={member.userId} className="flex w-12 shrink-0 flex-col items-center gap-1.5">
+                <Avatar name={member.name} color={member.color} size="md" className="ring-2 ring-white" />
+                <span className="w-full truncate text-center text-[13px]">
+                  {member.userId === data.viewerId ? "我" : member.name}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
+      </header>
 
-      <MonthBoard
-        groupId={id}
-        month={data.month}
-        today={currentShanghaiYmd()}
-        days={data.days}
-        members={members}
-        viewerId={data.viewerId}
-      />
-
-      <Link href={outingsHref} className="inset-group inset-row shrink-0">
-        <span className="min-w-0 flex-1 text-[17px]">后续行程</span>
-        {data.outings.length > 0 ? (
-          <span className="text-[15px] text-muted tabular-nums">{data.outings.length}</span>
+      <Page className="pt-4">
+        {next ? (
+          <Link
+            href={`/groups/${id}/outings?month=${data.month}`}
+            className="tint press mb-3 flex min-h-16 items-center gap-3 rounded-2xl px-4 py-2.5"
+            style={{ ["--c" as string]: data.group.color }}
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[16px] font-semibold">下一次：{next.title}</span>
+              <span className="font-num mt-0.5 block truncate text-[15px]">{formatRange(next.startAt, next.endAt)}</span>
+            </span>
+            <span className="shrink-0 text-[14px]">共 {data.outings.length} 个</span>
+            <Icon name="next" size={18} />
+          </Link>
         ) : null}
-        <Chevron />
-      </Link>
+        <MonthNav month={data.month} current={monthKeyOf(today)} href={(target) => `/groups/${id}?month=${target}`} />
+        <div className="mt-2">
+          <MonthBoard
+            key={data.month}
+            groupId={id}
+            month={data.month}
+            today={today}
+            days={data.days}
+            members={members}
+            viewerId={data.viewerId}
+          />
+        </div>
+      </Page>
     </main>
   );
 }
@@ -107,14 +120,11 @@ async function GroupContent({
 function toCalendarEntry(entry: VisibleEntry): CalendarEntry {
   return {
     id: entry.id,
-    source: entry.source,
     level: entry.level,
     title: entry.title,
     place: entry.place,
     startAt: entry.startAt.toISOString(),
     endAt: entry.endAt.toISOString(),
-    userId: entry.userId,
-    groupId: entry.groupId ?? undefined,
     status: entry.status ?? undefined,
   };
 }

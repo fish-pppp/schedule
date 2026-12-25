@@ -1,12 +1,12 @@
 export const GROUP_COLORS = [
   "#c6533a",
   "#2f6f6a",
-  "#c7862a",
+  "#6b5bb8",
   "#3d5a80",
-  "#8c4a6f",
+  "#b8436f",
   "#5c7a3a",
-  "#3f6f9a",
-  "#8a5a3b",
+  "#2f7fb0",
+  "#8c4a6f",
 ] as const;
 
 export function groupColor(index: number): string {
@@ -28,4 +28,13 @@ export const MEMBER_COLORS = [
 
 export function memberColor(index: number): string {
   return MEMBER_COLORS[index % MEMBER_COLORS.length] ?? MEMBER_COLORS[0];
+}
+
+/** Same depth as the `.solid` class, as a plain hex for the browser's theme colour. */
+export function deepColor(hex: string): string {
+  const part = (at: number) =>
+    Math.round(parseInt(hex.slice(at, at + 2), 16) * 0.78)
+      .toString(16)
+      .padStart(2, "0");
+  return `#${part(1)}${part(3)}${part(5)}`;
 }

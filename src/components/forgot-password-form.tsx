@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
+import { FormError } from "@/components/submit-button";
 import { friendlyAuthError } from "@/lib/auth-error";
 import { resetPasswordWithCode } from "@/lib/auth-client";
 import { isMailbox, RESET_OTP_LENGTH } from "@/lib/otp-mail";
@@ -97,7 +98,7 @@ export function ForgotPasswordForm({ initialEmail = "" }: { initialEmail?: strin
   if (step === "done") {
     return (
       <div className="space-y-4">
-        <p className="text-sm text-ink">密码已经改好，请用新密码登录。</p>
+        <p className="text-[15px] text-ink">密码已经改好，请用新密码登录。</p>
         <Link className={`${buttonClass} w-full`} href="/login">
           去登录
         </Link>
@@ -124,7 +125,7 @@ export function ForgotPasswordForm({ initialEmail = "" }: { initialEmail?: strin
       </label>
 
       {notice ? (
-        <p role="status" className="text-sm text-ink">
+        <p role="status" className="rounded-2xl bg-brand-soft px-4 py-3 text-[15px]">
           {notice}
         </p>
       ) : null}
@@ -179,11 +180,7 @@ export function ForgotPasswordForm({ initialEmail = "" }: { initialEmail?: strin
         </>
       ) : null}
 
-      {error ? (
-        <p role="alert" className="text-sm text-accent">
-          {error}
-        </p>
-      ) : null}
+      <FormError message={error} />
 
       <button className={`${buttonClass} w-full`} type="submit" disabled={pending}>
         {pending ? "请稍等…" : step === "email" ? "发送验证码" : "改好密码"}
@@ -202,8 +199,8 @@ export function ForgotPasswordForm({ initialEmail = "" }: { initialEmail?: strin
         </button>
       ) : null}
 
-      <p className="text-center text-sm text-muted">
-        <Link className="font-medium text-ink" href="/login">
+      <p className="text-center text-[15px] text-muted">
+        <Link className="inline-block py-2 font-semibold text-ink underline decoration-brand decoration-2 underline-offset-4" href="/login">
           返回登录
         </Link>
       </p>

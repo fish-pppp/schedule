@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { AuthShell } from "@/components/auth-shell";
 import { JoinForm } from "@/components/join-form";
-import { Loading } from "@/components/loading";
-import { cardClass, secondaryButtonClass } from "@/lib/ui";
+import { buttonClass, secondaryButtonClass } from "@/lib/ui";
 import { findGroupByInvite } from "@/server/queries";
 import { getSession } from "@/server/session";
 
@@ -11,7 +11,7 @@ export const metadata = { title: "加入搭子组" };
 
 export default function JoinPage({ params }: { params: Promise<{ code: string }> }) {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={<div className="min-h-dvh bg-brand" />}>
       <JoinContent params={params} />
     </Suspense>
   );
@@ -23,42 +23,34 @@ async function JoinContent({ params }: { params: Promise<{ code: string }> }) {
 
   if (!group) {
     return (
-      <main id="main" className="mx-auto max-w-md px-4 py-16">
-        <h1 className="text-2xl font-semibold">这个邀请链接失效了</h1>
-        <p className="mt-2 text-sm text-muted">请让朋友重新发一个链接。</p>
-        <Link href="/" className="mt-6 inline-block text-sm font-medium text-accent">
-          回到首页
+      <AuthShell title="这个邀请链接失效了" note="请让朋友重新发一个链接。" art={false}>
+        <Link href="/" className={`${secondaryButtonClass} w-full`}>
+          去首页
         </Link>
-      </main>
+      </AuthShell>
     );
   }
 
   const session = await getSession();
-  const nextPath = `/join/${code}`;
+  const next = encodeURIComponent(`/join/${code}`);
 
   return (
-    <main id="main" className="mx-auto flex min-h-full max-w-md flex-col px-4 py-16">
-      <Link href="/" className="text-sm font-semibold">
-        搭子日程
-      </Link>
-      <h1 className="mt-6 text-3xl font-semibold tracking-tight">加入{group.name}</h1>
-      <p className="mt-2 text-sm leading-6 text-muted">
-        加入后可以看到这个组的行程。你的占用也会让同组的人看到；别的组里约好的事，在这里只会显示成忙碌。
-      </p>
-      <div className={`${cardClass} mt-6`}>
-        {session ? (
-          <JoinForm code={code} />
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            <Link className={secondaryButtonClass} href={`/login?next=${encodeURIComponent(nextPath)}`}>
-              登录后加入
-            </Link>
-            <Link className={secondaryButtonClass} href={`/register?next=${encodeURIComponent(nextPath)}`}>
-              注册后加入
-            </Link>
-          </div>
-        )}
-      </div>
-    </main>
+    <AuthShell
+      title={`朋友邀你加入「${group.name}」`}
+      note="加入后，你们能看到彼此哪天有空，一起约行程。你在别的组约的事，在这里只显示忙碌。"
+    >
+      {session ? (
+        <JoinForm code={code} />
+      ) : (
+        <div className="space-y-3">
+          <Link className={`${buttonClass} w-full`} href={`/register?next=${next}`}>
+            注册并加入
+          </Link>
+          <Link className={`${secondaryButtonClass} w-full`} href={`/login?next=${next}`}>
+            已有账号，去登录
+          </Link>
+        </div>
+      )}
+    </AuthShell>
   );
 }

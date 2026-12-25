@@ -1,58 +1,84 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { Chevron } from "@/components/group-rows";
+import { EmptyState } from "@/components/empty-state";
+import { Icon } from "@/components/icons";
 import { Loading } from "@/components/loading";
-import { safeNext } from "@/lib/paths";
+import { Page, SubHeader } from "@/components/page-header";
 import { formatRange } from "@/lib/time";
 import { requireUser } from "@/server/guard";
 import { getOwnBlocks } from "@/server/queries";
 
-export const metadata = { title: "占用" };
+export const metadata = { title: "我没空的时间" };
 
-export default function BlocksPage({ searchParams }: { searchParams: Promise<{ returnTo?: string }> }) {
+export default function BlocksPage() {
   return (
     <Suspense fallback={<Loading />}>
-      <BlocksContent searchParams={searchParams} />
+      <BlocksContent />
     </Suspense>
   );
 }
 
-async function BlocksContent({ searchParams }: { searchParams: Promise<{ returnTo?: string }> }) {
+async function BlocksContent() {
   const user = await requireUser();
-  const params = await searchParams;
-  const returnTo = safeNext(params.returnTo ?? "/blocks");
+  const now = new Date();
   const blocks = await getOwnBlocks(user.id);
-  const addHref = `/blocks/new?returnTo=${encodeURIComponent(returnTo === "/blocks" ? "/blocks" : returnTo)}`;
+  const coming = blocks.filter((block) => block.endAt > now);
+  const past = blocks.filter((block) => block.endAt <= now).reverse();
 
   return (
-    <main id="main" className="mx-auto max-w-lg">
-      <div className="mb-5 flex items-end justify-between gap-3 px-1">
-        <h1 className="text-[34px] leading-tight font-semibold tracking-tight">占用</h1>
-        <Link href={addHref} className="mb-1 text-[17px] text-accent">
-          添加
-        </Link>
-      </div>
-      {blocks.length === 0 ? (
-        <p className="px-1 text-[15px] text-muted">还没有占用。</p>
-      ) : (
-        <ul className="inset-group">
-          {blocks.map((block, index) => (
-            <li key={block.id}>
-              <Link href={`/blocks/${block.id}`} className="inset-row">
-                {index > 0 ? <span className="inset-line is-flush" aria-hidden="true" /> : null}
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[17px]">{block.title}</span>
-                  <span className="mt-0.5 block truncate text-[13px] text-muted">
-                    {formatRange(block.startAt, block.endAt)} · {block.hideTitle ? "只显示忙碌" : "同组可见标题"}
-                  </span>
-                </span>
-                <Chevron />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+    <main id="main">
+      <SubHeader
+        title="我没空的时间"
+        back="/account"
+        action={
+          <Link href="/blocks/new" aria-label="添加" className="press grid size-11 place-items-center rounded-full">
+            <Icon name="plus" />
+          </Link>
+        }
+      />
+      <Page className="pt-3">
+        {coming.length === 0 ? (
+          <EmptyState
+            title="接下来都有空"
+            body="有加班、出差就记一下，搭子就不会约在那会儿。"
+            href="/blocks/new"
+            action="记一段"
+          />
+        ) : (
+          <BlockRows blocks={coming} />
+        )}
+        {past.length > 0 ? (
+          <details className="mt-6">
+            <summary className="flex h-11 cursor-pointer items-center gap-1 text-[15px] font-medium text-muted">
+              已经过去的 {past.length} 段
+              <Icon name="down" size={18} className="turn transition-transform" />
+            </summary>
+            <div className="mt-2">
+              <BlockRows blocks={past} />
+            </div>
+          </details>
+        ) : null}
+      </Page>
     </main>
+  );
+}
+
+function BlockRows({ blocks }: { blocks: Awaited<ReturnType<typeof getOwnBlocks>> }) {
+  return (
+    <ul className="rows">
+      {blocks.map((block) => (
+        <li key={block.id}>
+          <Link href={`/blocks/${block.id}`} className="row press">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[17px] font-medium">{block.title}</span>
+              <span className="font-num block truncate text-[15px] text-muted">{formatRange(block.startAt, block.endAt)}</span>
+            </span>
+            {block.hideTitle ? <span className="shrink-0 rounded-full bg-paper px-2.5 py-1 text-[13px]">别人只见忙碌</span> : null}
+            <Icon name="next" size={18} className="text-muted" />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

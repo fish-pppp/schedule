@@ -2,149 +2,127 @@
 
 import { useActionState, useEffect, useState } from "react";
 
+import { ActionBar } from "@/components/page-header";
 import { ParticipantPicker } from "@/components/participant-picker";
-import { buttonClass, inputClass, labelClass } from "@/lib/ui";
+import { FormError } from "@/components/submit-button";
+import { TimeFields } from "@/components/time-fields";
+import { isBackwards, submittedRange, type TimeRange } from "@/lib/time-range";
+import { buttonClass, chipClass, inputClass, labelClass } from "@/lib/ui";
 import { checkAvailability, createOuting, type ActionState, type AvailabilityPreview } from "@/server/outing-actions";
 
 const initialState: ActionState = {};
+const IDEAS = ["吃饭", "打球", "喝咖啡", "看电影", "唱歌", "徒步"];
 
 export function OutingForm({
   groupId,
-  defaultDate,
+  range,
+  today,
   viewerId,
   members,
   initialSelected,
 }: {
   groupId: string;
-  defaultDate: string;
+  range: TimeRange;
+  today: string;
   viewerId: string;
   members: { userId: string; name: string }[];
   initialSelected?: string[];
 }) {
   const [state, action, pending] = useActionState(createOuting, initialState);
-  const [startDate, setStartDate] = useState(defaultDate);
-  const [startTime, setStartTime] = useState("14:00");
-  const [endDate, setEndDate] = useState(defaultDate);
-  const [endTime, setEndTime] = useState("17:00");
+  const [title, setTitle] = useState("");
+  const [place, setPlace] = useState("");
+  const [time, setTime] = useState(range);
   const [selected, setSelected] = useState<string[]>(
     initialSelected && initialSelected.length > 0 ? [...new Set(initialSelected)] : [viewerId],
   );
   const [preview, setPreview] = useState<AvailabilityPreview | null>(null);
-  const [checking, setChecking] = useState(false);
+  const backwards = isBackwards(time);
+  const { startDate, startTime, endDate, endTime } = submittedRange(time);
 
   useEffect(() => {
-    const startKey = `${startDate}T${startTime}`;
-    const endKey = `${endDate}T${endTime}`;
-    if (!startDate || !endDate || !startTime || !endTime || endKey <= startKey) {
-      return;
-    }
-
+    if (backwards) return;
     let cancelled = false;
     const timer = setTimeout(() => {
-      setChecking(true);
       void checkAvailability(groupId, startDate, startTime, endDate, endTime).then((result) => {
-        if (cancelled) return;
-        setPreview(result);
-        setChecking(false);
+        if (!cancelled) setPreview(result);
       });
-    }, 300);
-
+    }, 250);
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [groupId, startDate, startTime, endDate, endTime]);
+  }, [groupId, startDate, startTime, endDate, endTime, backwards]);
 
-  const invalid = `${endDate}T${endTime}` <= `${startDate}T${startTime}`;
+  const states = new Map(
+    preview && !("error" in preview) ? preview.people.map((person) => [person.userId, person.state]) : [],
+  );
+  const asksOthers = selected.some((userId) => userId !== viewerId);
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="space-y-6">
       <input type="hidden" name="groupId" value={groupId} />
-      <label className="block">
-        <span className={labelClass}>行程</span>
-        <input className={inputClass} name="title" required maxLength={80} placeholder="周六打球" />
-      </label>
-      <label className="block">
-        <span className={labelClass}>地点</span>
-        <input className={inputClass} name="place" maxLength={120} placeholder="可选" />
-      </label>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <input type="hidden" name="month" value={startDate.slice(0, 7)} />
+      <div>
         <label className="block">
-          <span className={labelClass}>开始日期</span>
+          <span className={labelClass}>约什么</span>
           <input
             className={inputClass}
-            type="date"
-            name="startDate"
+            name="title"
             required
-            value={startDate}
-            onChange={(event) => setStartDate(event.target.value)}
+            maxLength={80}
+            placeholder="给这次约起个名字"
+            autoComplete="off"
+            enterKeyHint="done"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
           />
         </label>
-        <label className="block">
-          <span className={labelClass}>开始时间</span>
-          <input
-            className={inputClass}
-            type="time"
-            name="startTime"
-            required
-            value={startTime}
-            onChange={(event) => setStartTime(event.target.value)}
-          />
-        </label>
-        <label className="block">
-          <span className={labelClass}>结束日期</span>
-          <input
-            className={inputClass}
-            type="date"
-            name="endDate"
-            required
-            value={endDate}
-            onChange={(event) => setEndDate(event.target.value)}
-          />
-        </label>
-        <label className="block">
-          <span className={labelClass}>结束时间</span>
-          <input
-            className={inputClass}
-            type="time"
-            name="endTime"
-            required
-            value={endTime}
-            onChange={(event) => setEndTime(event.target.value)}
-          />
-        </label>
+        <div className="no-scrollbar -mx-5 mt-2.5 flex gap-2 overflow-x-auto px-5" role="group" aria-label="常约的事">
+          {IDEAS.map((idea) => (
+            <button
+              key={idea}
+              type="button"
+              aria-pressed={title === idea}
+              onClick={() => setTitle(idea)}
+              className={`${chipClass} ${title === idea ? "bg-brand" : "bg-fill"}`}
+            >
+              {idea}
+            </button>
+          ))}
+        </div>
       </div>
-      <p className="text-sm text-muted">
-        只约自己会直接出现在日历上。约了别人，要等他们在收件箱里同意；同意前都可以改时间。时间按北京时间。
-      </p>
+      <div>
+        <p className={labelClass}>什么时候</p>
+        <TimeFields value={time} onChange={setTime} today={today} />
+      </div>
       <ParticipantPicker
-        people={members.map((member) => ({
-          ...member,
-          state:
-            preview && !("error" in preview)
-              ? preview.people.find((person) => person.userId === member.userId)?.state
-              : undefined,
-        }))}
+        people={members.map((member) => ({ ...member, state: states.get(member.userId) }))}
         selected={selected}
         viewerId={viewerId}
-        onToggle={(userId) =>
-          setSelected((current) =>
-            current.includes(userId) ? current.filter((id) => id !== userId) : [...current, userId],
-          )
-        }
+        onChange={setSelected}
       />
-      {selected.length === 0 ? <p className="text-sm text-muted">先勾选一起去的人。</p> : null}
-      {invalid ? <p className="text-sm text-muted">结束时间要晚于开始时间。</p> : null}
-      {checking && !preview ? <p className="text-sm text-muted">正在看大家的空闲…</p> : null}
-      {preview && "error" in preview ? <p className="text-sm text-accent">{preview.error}</p> : null}
-      {state.error ? (
-        <p role="alert" className="text-sm text-accent">
-          {state.error}
-        </p>
-      ) : null}
-      <button className={buttonClass} type="submit" disabled={pending || invalid || selected.length === 0}>
-        {pending ? "发送中…" : "发出邀请"}
-      </button>
+      <label className="block">
+        <span className={labelClass}>在哪儿</span>
+        <input
+          className={inputClass}
+          name="place"
+          maxLength={120}
+          placeholder="可以先空着"
+          autoComplete="off"
+          enterKeyHint="done"
+          value={place}
+          onChange={(event) => setPlace(event.target.value)}
+        />
+      </label>
+      <p className="text-[14px] leading-relaxed text-muted">
+        {asksOthers ? "对方在收件箱里都回复之后，这次约才会上日历。" : "只约自己，会直接记到日历上。"}时间按北京时间。
+      </p>
+      <FormError message={state.error ?? (preview && "error" in preview ? preview.error : null)} />
+      <ActionBar>
+        <button className={`${buttonClass} w-full`} type="submit" disabled={pending || backwards || selected.length === 0}>
+          {pending ? "发送中…" : selected.length === 0 ? "先选一起去的人" : asksOthers ? "发出邀请" : "记到日历"}
+        </button>
+      </ActionBar>
     </form>
   );
 }

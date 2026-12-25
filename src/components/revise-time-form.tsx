@@ -1,55 +1,29 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
-import { buttonClass, inputClass, labelClass } from "@/lib/ui";
+import { useCloseWhenSaved } from "@/components/sheet";
+import { FormError } from "@/components/submit-button";
+import { TimeFields } from "@/components/time-fields";
+import { isBackwards, type TimeRange } from "@/lib/time-range";
+import { buttonClass } from "@/lib/ui";
 import { reviseOutingTime, type ActionState } from "@/server/outing-actions";
 
 const initialState: ActionState = {};
 
-export function ReviseTimeForm({
-  outingId,
-  startDate,
-  startTime,
-  endDate,
-  endTime,
-}: {
-  outingId: string;
-  startDate: string;
-  startTime: string;
-  endDate: string;
-  endTime: string;
-}) {
+export function ReviseTimeForm({ outingId, range, today }: { outingId: string; range: TimeRange; today: string }) {
   const [state, action, pending] = useActionState(reviseOutingTime, initialState);
+  useCloseWhenSaved(pending, state.error);
+  const [time, setTime] = useState(range);
 
   return (
-    <form action={action} className="mt-3 space-y-3">
+    <form action={action} className="space-y-5">
       <input type="hidden" name="outingId" value={outingId} />
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block">
-          <span className={labelClass}>开始日期</span>
-          <input className={inputClass} type="date" name="startDate" required defaultValue={startDate} />
-        </label>
-        <label className="block">
-          <span className={labelClass}>开始时间</span>
-          <input className={inputClass} type="time" name="startTime" required defaultValue={startTime} />
-        </label>
-        <label className="block">
-          <span className={labelClass}>结束日期</span>
-          <input className={inputClass} type="date" name="endDate" required defaultValue={endDate} />
-        </label>
-        <label className="block">
-          <span className={labelClass}>结束时间</span>
-          <input className={inputClass} type="time" name="endTime" required defaultValue={endTime} />
-        </label>
-      </div>
-      {state.error ? (
-        <p role="alert" className="text-sm text-accent">
-          {state.error}
-        </p>
-      ) : null}
-      <button className={buttonClass} type="submit" disabled={pending}>
-        {pending ? "保存中…" : "用这个时间，并同意"}
+      <TimeFields value={time} onChange={setTime} today={today} />
+      <p className="text-[14px] leading-relaxed text-muted">改完算你同意新时间，其他人会重新收到邀请。</p>
+      <FormError message={state.error} />
+      <button className={`${buttonClass} w-full`} type="submit" disabled={pending || isBackwards(time)}>
+        {pending ? "发送中…" : "用这个时间再约"}
       </button>
     </form>
   );

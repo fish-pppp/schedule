@@ -3,8 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { FormError } from "@/components/submit-button";
 import { authClient } from "@/lib/auth-client";
-import { buttonClass, inputClass, labelClass } from "@/lib/ui";
+import { buttonClass, inputClass } from "@/lib/ui";
 
 export function DisplayNameForm({ name }: { name: string }) {
   const router = useRouter();
@@ -39,20 +40,26 @@ export function DisplayNameForm({ name }: { name: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
-      <label className="block">
-        <span className={labelClass}>显示名</span>
-        <input className={inputClass} name="name" defaultValue={name} required maxLength={40} autoComplete="nickname" />
+    <form onSubmit={onSubmit} className="space-y-3">
+      <label className="block text-[14px] font-medium" htmlFor="display-name">
+        搭子看到的名字
       </label>
-      {error ? (
-        <p role="alert" className="text-sm text-accent">
-          {error}
-        </p>
-      ) : null}
-      {saved ? <p className="text-sm text-muted">已保存</p> : null}
-      <button className={buttonClass} type="submit" disabled={pending}>
-        {pending ? "保存中…" : "保存"}
-      </button>
+      <div className="flex gap-2">
+        <input
+          id="display-name"
+          className={inputClass}
+          name="name"
+          defaultValue={name}
+          required
+          maxLength={40}
+          autoComplete="nickname"
+          onChange={() => setSaved(false)}
+        />
+        <button className={`${buttonClass} h-13 shrink-0`} type="submit" disabled={pending}>
+          {pending ? "保存中…" : saved ? "已保存" : "保存"}
+        </button>
+      </div>
+      <FormError message={error} />
     </form>
   );
 }

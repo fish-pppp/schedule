@@ -1,22 +1,23 @@
-import Link from "next/link";
 import { Suspense } from "react";
 
+import { Fresh } from "@/components/fresh";
 import { Loading } from "@/components/loading";
+import { MissingPage } from "@/components/missing-page";
 import { OutingForm } from "@/components/outing-form";
-import { cardClass } from "@/lib/ui";
-import { currentShanghaiYmd, isYmd } from "@/lib/time";
+import { Page, SubHeader } from "@/components/page-header";
+import { slotOn } from "@/lib/time-range";
+import { currentShanghaiYmd, isYmd, monthKeyOf } from "@/lib/time";
 import { requireGroupMember, requireUser } from "@/server/guard";
 import { listGroupMembers } from "@/server/queries";
 
 export const metadata = { title: "约行程" };
 
-export default function NewOutingPage({
-  params,
-  searchParams,
-}: {
+type Props = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ date?: string }>;
-}) {
+  searchParams: Promise<{ date?: string; start?: string; until?: string }>;
+};
+
+export default function NewOutingPage({ params, searchParams }: Props) {
   return (
     <Suspense fallback={<Loading />}>
       <NewOutingContent params={params} searchParams={searchParams} />
@@ -24,43 +25,34 @@ export default function NewOutingPage({
   );
 }
 
-async function NewOutingContent({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ date?: string }>;
-}) {
+async function NewOutingContent({ params, searchParams }: Props) {
   const user = await requireUser();
   const { id } = await params;
-  const { date } = await searchParams;
+  const { date, start, until } = await searchParams;
   const access = await requireGroupMember(id, user.id);
 
   if (!access) {
-    return (
-      <main id="main" className="space-y-3">
-        <h1 className="text-2xl font-semibold">找不到这个搭子组</h1>
-        <Link href="/" className="text-sm font-medium text-accent">
-          回到首页
-        </Link>
-      </main>
-    );
+    return <MissingPage title="找不到这个搭子组" body="它可能已经解散，或者你还不在里面。" back="/groups" />;
   }
 
-  const defaultDate = date && isYmd(date) ? date : currentShanghaiYmd();
-  const members = await listGroupMembers(id);
+  const today = currentShanghaiYmd();
+  const day = date && isYmd(date) ? date : today;
 
   return (
-    <main id="main" className="mx-auto max-w-lg space-y-4">
-      <p className="text-sm text-muted">
-        <Link href={`/groups/${id}`} className="hover:text-ink">
-          {access.groupName}
-        </Link>
-      </p>
-      <h1 className="text-3xl font-semibold tracking-tight">约一个行程</h1>
-      <div className={cardClass}>
-        <OutingForm key={defaultDate} groupId={id} defaultDate={defaultDate} viewerId={user.id} members={members} />
-      </div>
+    <main id="main">
+      <SubHeader title={`约${access.groupName}`} back={`/groups/${id}?month=${monthKeyOf(day)}`} />
+      <Page className="pt-3">
+        <Fresh>
+          <OutingForm
+            key={`${day}${start}${until}`}
+            groupId={id}
+            range={slotOn(day, start, until)}
+            today={today}
+            viewerId={user.id}
+            members={await listGroupMembers(id)}
+          />
+        </Fresh>
+      </Page>
     </main>
   );
 }

@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
 import { Loading } from "@/components/loading";
-import { SiteHeader } from "@/components/site-header";
 import { TabBar } from "@/components/tab-bar";
 import { countOpenInvites } from "@/server/queries";
 import { getSession } from "@/server/session";
@@ -21,8 +20,7 @@ async function AuthedShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <SiteHeader name={session.user.name} />
-      <div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-28">{children}</div>
+      <div className="pb-[calc(var(--tab-bar)+2rem)]">{children}</div>
       <TabBar invites={await countOpenInvites(session.user.id)} />
     </>
   );

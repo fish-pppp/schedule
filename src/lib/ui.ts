@@ -1,15 +1,15 @@
 export const inputClass =
-  "w-full rounded-[10px] border-0 bg-card px-3 py-2.5 text-[17px] text-ink shadow-[inset_0_0_0_0.5px_rgba(60,60,67,0.29)] outline-none focus:shadow-[inset_0_0_0_1.5px_var(--color-accent)]";
+  "h-13 w-full rounded-2xl border-0 bg-fill px-4 text-[17px] text-ink outline-none placeholder:text-faint focus:shadow-[inset_0_0_0_2px_var(--color-ink)] disabled:text-muted";
 
-export const labelClass = "mb-1.5 block text-[13px] text-muted";
+export const labelClass = "mb-2 block text-[14px] font-medium text-ink";
 
 export const buttonClass =
-  "inline-flex h-9 items-center justify-center rounded-full bg-accent px-4 text-[15px] font-medium text-white disabled:opacity-40";
+  "press inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 text-[16px] font-semibold text-white disabled:opacity-35";
 
 export const secondaryButtonClass =
-  "inline-flex h-9 items-center justify-center rounded-full bg-[#e5e5ea] px-4 text-[15px] font-medium text-ink disabled:opacity-40";
+  "press inline-flex h-12 items-center justify-center gap-2 rounded-full bg-fill px-6 text-[16px] font-semibold text-ink disabled:opacity-35";
 
-export const quietButtonClass =
-  "inline-flex items-center justify-center px-2 py-1.5 text-[15px] font-medium text-accent";
+export const chipClass =
+  "press inline-flex h-10 shrink-0 items-center justify-center rounded-full px-4 text-[15px] font-medium";
 
-export const cardClass = "rounded-xl bg-card p-4";
+export const sectionTitleClass = "text-[17px] font-semibold";

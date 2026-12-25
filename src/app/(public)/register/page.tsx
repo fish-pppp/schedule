@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { AuthForm } from "@/components/auth-form";
-import { Loading } from "@/components/loading";
+import { AuthShell } from "@/components/auth-shell";
 import { safeNext } from "@/lib/paths";
 import { getSession } from "@/server/session";
 
@@ -11,7 +10,7 @@ export const metadata = { title: "注册" };
 
 export default function RegisterPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={<div className="min-h-dvh bg-brand" />}>
       <RegisterContent searchParams={searchParams} />
     </Suspense>
   );
@@ -24,14 +23,8 @@ async function RegisterContent({ searchParams }: { searchParams: Promise<{ next?
   if (session) redirect(nextPath);
 
   return (
-    <main id="main" className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6 py-16">
-      <Link href="/" className="text-[13px] text-muted">
-        搭子日程
-      </Link>
-      <h1 className="mt-1 text-[34px] font-semibold tracking-tight">注册</h1>
-      <div className="mt-8">
-        <AuthForm mode="register" nextPath={nextPath} />
-      </div>
-    </main>
+    <AuthShell title="注册" art="h-40">
+      <AuthForm mode="register" nextPath={nextPath} />
+    </AuthShell>
   );
 }

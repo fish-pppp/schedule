@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { buildAgenda, type AgendaBlock, type AgendaOuting, type AgendaRsvp } from "./agenda.ts";
+import { buildAgenda, summarizeDay, withFreeDays, type AgendaBlock, type AgendaOuting, type AgendaRsvp } from "./agenda.ts";
 
 const viewer = "me";
 const friend = "friend";
@@ -221,4 +221,65 @@ test("a multi-day outing shows on each remaining day", () => {
       ["2026-10-16", "到 02:00", "羽毛球 · 可能"],
     ],
   );
+});
+
+test("folds friends on my outing into my card and groups the rest by outing", () => {
+  const outing = (id: string, start: string, end: string): AgendaOuting => ({
+    id,
+    groupId: groupA,
+    title: id,
+    place: null,
+    startAt: at(today, start),
+    endAt: at(today, end),
+  });
+  const [day] = buildAgenda({
+    viewerId: viewer,
+    now,
+    today,
+    groups,
+    people: [...people, { userId: "third", name: "小李", groupIds: [groupA] }],
+    blocks: [],
+    outings: [outing("一起", "14:00", "16:00"), outing("他们", "18:00", "20:00")],
+    rsvps: [
+      { outingId: "一起", userId: viewer, status: "going" },
+      { outingId: "一起", userId: friend, status: "going" },
+      { outingId: "他们", userId: friend, status: "going" },
+      { outingId: "他们", userId: "third", status: "going" },
+    ],
+  });
+  assert.ok(day);
+  const summary = summarizeDay(day);
+  assert.deepEqual(summary.mine.map((item) => [item.title, item.companions]), [["一起", ["小王"]]]);
+  assert.deepEqual(summary.others.map((item) => [item.label, [...item.names].sort()]), [["他们", ["小李", "小王"].sort()]]);
+});
+
+test("keeps two hidden busy stretches apart", () => {
+  const hidden = (id: string): AgendaBlock => ({
+    id,
+    userId: friend,
+    title: "秘密",
+    startAt: at(today, "10:00"),
+    endAt: at(today, "11:00"),
+    hideTitle: true,
+  });
+  const [day] = run({ blocks: [hidden("a"), hidden("b")] });
+  assert.ok(day);
+  assert.equal(summarizeDay(day).others.length, 2);
+});
+
+test("shows the coming days even when they are free", () => {
+  const days = run({
+    blocks: [
+      { id: "far", userId: viewer, title: "搬家", startAt: at("2026-10-25", "09:00"), endAt: at("2026-10-25", "10:00"), hideTitle: false },
+      { id: "near", userId: viewer, title: "体检", startAt: at("2026-10-16", "09:00"), endAt: at("2026-10-16", "10:00"), hideTitle: false },
+    ],
+  });
+  const filled = withFreeDays(days, today, 3);
+  assert.deepEqual(filled.map((day) => [day.ymd, day.mine.length]), [
+    [today, 0],
+    ["2026-10-16", 1],
+    ["2026-10-17", 0],
+    ["2026-10-25", 1],
+  ]);
+  assert.equal(filled[0]?.title, "今天");
 });

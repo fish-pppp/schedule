@@ -1,21 +1,26 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { Chevron } from "@/components/group-rows";
+import { Avatar } from "@/components/avatar";
+import { EmptyState } from "@/components/empty-state";
+import { Fresh } from "@/components/fresh";
+import { GroupTiles } from "@/components/group-tiles";
+import { Icon } from "@/components/icons";
 import { Loading } from "@/components/loading";
+import { MissingPage } from "@/components/missing-page";
 import { OutingForm } from "@/components/outing-form";
-import { cardClass } from "@/lib/ui";
-import { currentShanghaiYmd, isYmd } from "@/lib/time";
-import { requireGroupMember, requireUser } from "@/server/guard";
+import { Page, RootHeader, SubHeader } from "@/components/page-header";
+import { slotOn } from "@/lib/time-range";
+import { currentShanghaiYmd, formatDay, isYmd } from "@/lib/time";
+import { sectionTitleClass } from "@/lib/ui";
+import { requireUser } from "@/server/guard";
 import { listGroupMembers, listPlanTargets } from "@/server/queries";
 
 export const metadata = { title: "约一下" };
 
-export default function PlanPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ date?: string; group?: string; with?: string }>;
-}) {
+type Search = Promise<{ date?: string; group?: string; with?: string }>;
+
+export default function PlanPage({ searchParams }: { searchParams: Search }) {
   return (
     <Suspense fallback={<Loading />}>
       <PlanContent searchParams={searchParams} />
@@ -23,183 +28,106 @@ export default function PlanPage({
   );
 }
 
-function hrefFor(date: string, extra?: { group?: string; with?: string }) {
-  const params = new URLSearchParams();
-  params.set("date", date);
-  if (extra?.group) params.set("group", extra.group);
-  if (extra?.with) params.set("with", extra.with);
-  return `/plan?${params.toString()}`;
-}
-
-async function PlanContent({
-  searchParams,
-}: {
-  searchParams: Promise<{ date?: string; group?: string; with?: string }>;
-}) {
+async function PlanContent({ searchParams }: { searchParams: Search }) {
   const user = await requireUser();
   const params = await searchParams;
-  const date = params.date && isYmd(params.date) ? params.date : currentShanghaiYmd();
-  const targets = await listPlanTargets(user.id);
-  const friend = params.with ? targets.friends.find((person) => person.userId === params.with) : undefined;
+  const today = currentShanghaiYmd();
+  const picked = params.date && isYmd(params.date) ? params.date : null;
+  const date = picked ?? today;
+  const hrefFor = (extra: Record<string, string> = {}) => {
+    const query = new URLSearchParams(picked ? { date: picked, ...extra } : extra).toString();
+    return query ? `/plan?${query}` : "/plan";
+  };
 
+  const { groups, friends } = await listPlanTargets(user.id);
+  const friend = params.with ? friends.find((person) => person.userId === params.with) : undefined;
   if (params.with && !friend) {
-    return (
-      <Missing
-        title="找不到这个人"
-        body="只能约已经和你在同一个搭子组里的人。"
-        date={date}
-      />
-    );
+    return <MissingPage title="找不到这个人" body="只能约已经和你在同一个搭子组里的人。" back={hrefFor()} />;
   }
 
-  if (params.group) {
-    const access = await requireGroupMember(params.group, user.id);
-    if (!access) {
-      return <Missing title="找不到这个搭子组" body="它可能不存在，或者你还不在里面。" date={date} />;
-    }
-    if (friend && !friend.groupIds.includes(params.group)) {
-      return <Missing title="这个人不在这组里" body="换一个你们共同的搭子组。" date={date} />;
-    }
-    const members = await listGroupMembers(params.group);
-    const selected = friend ? [user.id, friend.userId] : [user.id];
+  const shared = friend ? groups.filter((group) => friend.groupIds.includes(group.id)) : groups;
+  if (params.group && !groups.some((group) => group.id === params.group)) {
+    return <MissingPage title="找不到这个搭子组" body="它可能已经解散，或者你还不在里面。" back={hrefFor()} />;
+  }
+  const group = params.group
+    ? shared.find((item) => item.id === params.group)
+    : friend && shared.length === 1
+      ? shared[0]
+      : undefined;
+  if (params.group && !group) {
+    return <MissingPage title="这个人不在这组里" body="换一个你们共同的搭子组。" back={hrefFor()} />;
+  }
+
+  if (group) {
     return (
-      <main id="main" className="mx-auto max-w-lg space-y-4">
-        <Link href={hrefFor(date)} className="text-[15px] text-accent">
-          ‹ 约一下
-        </Link>
-        <h1 className="text-[34px] leading-tight font-semibold tracking-tight">
-          {friend ? `约${friend.name}` : access.groupName}
-        </h1>
-        {friend ? <p className="px-1 text-[15px] text-muted">记在{access.groupName}。别的组只能看到忙碌。</p> : null}
-        <div className={cardClass}>
-          <OutingForm
-            key={`${params.group}-${friend?.userId ?? "group"}-${date}`}
-            groupId={params.group}
-            defaultDate={date}
-            viewerId={user.id}
-            members={members}
-            initialSelected={selected}
-          />
-        </div>
+      <main id="main">
+        <SubHeader title={friend ? `约${friend.name}` : `约${group.name}`} back={hrefFor()} />
+        <Page className="pt-3">
+          {friend ? <p className="mb-5 text-[15px] text-muted">记在「{group.name}」，别的组只会看到忙碌。</p> : null}
+          <Fresh>
+            <OutingForm
+              key={`${group.id}-${friend?.userId ?? "group"}-${date}`}
+              groupId={group.id}
+              range={slotOn(date)}
+              today={today}
+              viewerId={user.id}
+              members={await listGroupMembers(group.id)}
+              initialSelected={friend ? [user.id, friend.userId] : [user.id]}
+            />
+          </Fresh>
+        </Page>
       </main>
     );
   }
 
   if (friend) {
-    const shared = targets.groups.filter((group) => friend.groupIds.includes(group.id));
-    if (shared.length === 1 && shared[0]) {
-      const only = shared[0];
-      const members = await listGroupMembers(only.id);
-      return (
-        <main id="main" className="mx-auto max-w-lg space-y-4">
-          <Link href={hrefFor(date)} className="text-[15px] text-accent">
-            ‹ 约一下
-          </Link>
-          <h1 className="text-[34px] leading-tight font-semibold tracking-tight">约{friend.name}</h1>
-          <p className="px-1 text-[15px] text-muted">记在{only.name}。别的组只能看到忙碌。</p>
-          <div className={cardClass}>
-            <OutingForm
-              key={`${only.id}-${friend.userId}-${date}`}
-              groupId={only.id}
-              defaultDate={date}
-              viewerId={user.id}
-              members={members}
-              initialSelected={[user.id, friend.userId]}
-            />
-          </div>
-        </main>
-      );
-    }
     return (
-      <main id="main" className="mx-auto max-w-lg">
-        <Link href={hrefFor(date)} className="text-[15px] text-accent">
-          ‹ 约一下
-        </Link>
-        <h1 className="mt-1 text-[34px] leading-tight font-semibold tracking-tight">约{friend.name}</h1>
-        <p className="mt-2 px-1 text-[15px] text-muted">记在哪个搭子组。别的组只能看到忙碌。</p>
-        {shared.length === 0 ? (
-          <p className="mt-6 px-1 text-[15px] text-muted">你们还没有共同的搭子组。</p>
-        ) : (
-          <ul className="inset-group mt-6">
-            {shared.map((group, index) => (
-              <li key={group.id}>
-                <Link href={hrefFor(date, { group: group.id, with: friend.userId })} className="inset-row">
-                  {index > 0 ? <span className="inset-line is-flush" aria-hidden="true" /> : null}
-                  <span className="size-2.5 shrink-0 rounded-[4px]" style={{ backgroundColor: group.color }} aria-hidden="true" />
-                  <span className="min-w-0 flex-1 truncate text-[17px]">{group.name}</span>
-                  <Chevron />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+      <main id="main">
+        <SubHeader title={`约${friend.name}`} back={hrefFor()} />
+        <Page className="pt-3">
+          <p className="mb-4 text-[15px] text-muted">你们有几个共同的组，这次记在哪个？别的组只会看到忙碌。</p>
+          <GroupTiles groups={shared} friends={friends} href={(id) => hrefFor({ group: id, with: friend.userId })} />
+        </Page>
       </main>
     );
   }
 
   return (
-    <main id="main" className="mx-auto max-w-lg">
-      <Link href="/" className="text-[15px] text-accent">
-        ‹ 日程
-      </Link>
-      <h1 className="mt-1 text-[34px] leading-tight font-semibold tracking-tight">约一下</h1>
-      <p className="mt-2 px-1 text-[15px] text-muted">约一整组，或只约一个已经同组的人。时间按北京时间。</p>
-      <h2 className="mt-8 mb-2 px-1 text-[13px] text-muted">搭子组</h2>
-      {targets.groups.length === 0 ? (
-        <p className="px-1 text-[15px] text-muted">
-          还没有组。{" "}
-          <Link href="/groups/new" className="text-accent">
-            新建一个
-          </Link>
-        </p>
-      ) : (
-        <ul className="inset-group">
-          {targets.groups.map((group, index) => (
-            <li key={group.id}>
-              <Link href={hrefFor(date, { group: group.id })} className="inset-row">
-                {index > 0 ? <span className="inset-line is-flush" aria-hidden="true" /> : null}
-                <span className="size-2.5 shrink-0 rounded-[4px]" style={{ backgroundColor: group.color }} aria-hidden="true" />
-                <span className="min-w-0 flex-1 truncate text-[17px]">{group.name}</span>
-                <Chevron />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      <h2 className="mt-8 mb-2 px-1 text-[13px] text-muted">好友</h2>
-      {targets.friends.length === 0 ? (
-        <p className="px-1 text-[15px] text-muted">同组之后，人会出现在这里。</p>
-      ) : (
-        <ul className="inset-group">
-          {targets.friends.map((person, index) => {
-            const names = targets.groups.filter((group) => person.groupIds.includes(group.id)).map((group) => group.name);
-            return (
-              <li key={person.userId}>
-                <Link href={hrefFor(date, { with: person.userId })} className="inset-row">
-                  {index > 0 ? <span className="inset-line is-flush" aria-hidden="true" /> : null}
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[17px]">{person.name}</span>
-                    <span className="mt-0.5 block truncate text-[13px] text-muted">{names.join("、")}</span>
-                  </span>
-                  <Chevron />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </main>
-  );
-}
-
-function Missing({ title, body, date }: { title: string; body: string; date: string }) {
-  return (
-    <main id="main" className="mx-auto max-w-lg space-y-3">
-      <h1 className="text-2xl font-semibold">{title}</h1>
-      <p className="text-sm text-muted">{body}</p>
-      <Link href={hrefFor(date)} className="text-sm font-medium text-accent">
-        返回约一下
-      </Link>
+    <main id="main">
+      <RootHeader title="约一下" note={picked ? `${formatDay(picked)}，约谁？` : "约谁？"} />
+      <Page className="space-y-8 pt-5">
+        {groups.length === 0 ? (
+          <EmptyState title="还没有搭子可以约" body="先建一个组，把链接发给朋友。" href="/groups/new" action="新建搭子组" />
+        ) : (
+          <section>
+            <h2 className={`${sectionTitleClass} mb-3`}>约一个组</h2>
+            <GroupTiles groups={groups} friends={friends} href={(id) => hrefFor({ group: id })} />
+          </section>
+        )}
+        {friends.length > 0 ? (
+          <section>
+            <h2 className={`${sectionTitleClass} mb-3`}>只约一个人</h2>
+            <ul className="grid grid-cols-4 gap-x-2 gap-y-4">
+              {friends.map((person) => (
+                <li key={person.userId}>
+                  <Link href={hrefFor({ with: person.userId })} className="press flex flex-col items-center gap-1.5">
+                    <Avatar name={person.name} size="lg" />
+                    <span className="w-full truncate text-center text-[14px]">{person.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+        <Link href={`/blocks/new?returnTo=/${picked ? `&date=${picked}` : ""}`} className="rows row press">
+          <Icon name="clock" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-medium">记一段我没空的时间</span>
+            <span className="block text-[14px] text-muted">加班、出差，搭子就不会约在那会儿</span>
+          </span>
+          <Icon name="next" size={18} />
+        </Link>
+      </Page>
     </main>
   );
 }
